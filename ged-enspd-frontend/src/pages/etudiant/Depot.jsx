@@ -17,16 +17,20 @@ export default function Depot() {
   const location = useLocation()
   const navigate = useNavigate()
 
-  // Scan arrivant de la page Scanner : le fichier transite par l’état de
-  // navigation (jamais par une URL publique) puis l’état est purgé de
-  // l’historique pour éviter un ré-attachement au rechargement.
+  // Scan arrivant de la page Scanner : le fichier (et le texte reconnu par
+  // l'OCR) transitent par l'état de navigation (jamais par une URL publique)
+  // puis l'état est purgé de l'historique pour éviter un ré-attachement au
+  // rechargement.
   const [etatScanInitial] = useState(() => {
     const s = location.state
-    return s?.origine === 'SCAN' && s?.fichier instanceof File ? { fichier: s.fichier } : null
+    return s?.origine === 'SCAN' && s?.fichier instanceof File
+      ? { fichier: s.fichier, texteOcr: typeof s.texteOcr === 'string' ? s.texteOcr : '' }
+      : null
   })
   const [mode, setMode] = useState('fichier')
   const [origine, setOrigine] = useState(etatScanInitial ? 'SCAN' : 'IMPORT')
   const [fichierScan, setFichierScan] = useState(etatScanInitial?.fichier || null)
+  const [texteOcrScan] = useState(etatScanInitial?.texteOcr || '')
   const [depotReussi, setDepotReussi] = useState(null)
 
   useEffect(() => {
@@ -132,6 +136,7 @@ export default function Depot() {
           key={`${mode}-${origine}-${fichierScan?.name || ''}`}
           mode={mode}
           fichierInitial={origine === 'SCAN' ? fichierScan : null}
+          texteOcrInitial={origine === 'SCAN' ? texteOcrScan : ''}
           origine={origine}
           surSucces={setDepotReussi}
           surAnnuler={retourDepot}

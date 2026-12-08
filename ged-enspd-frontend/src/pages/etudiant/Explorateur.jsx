@@ -135,7 +135,14 @@ export default function Explorateur() {
       return apiDocuments
         .liste(params)
         .then((r) => {
-          setDocuments((precedent) => (remplacer ? r.results : [...precedent, ...r.results]))
+          setDocuments((precedent) => {
+            if (remplacer) return r.results
+            // Scroll infini : on n'ajoute que ce qui n'est pas déjà affiché —
+            // un dépôt intervenant entre deux pages fait glisser le tri par
+            // date et peut sinon présenter deux fois le même document.
+            const presents = new Set(precedent.map((d) => d.id))
+            return [...precedent, ...r.results.filter((d) => !presents.has(d.id))]
+          })
           setTotal(r.count)
           setPage(numPage)
           setErreurListe(null)

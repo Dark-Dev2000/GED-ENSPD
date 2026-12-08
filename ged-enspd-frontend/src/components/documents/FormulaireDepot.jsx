@@ -8,13 +8,14 @@ import { useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Upload, FileText, X, Camera, Info } from 'lucide-react'
+import { Upload, FileText, X, Camera, Info, ScanText } from 'lucide-react'
 import { apiReferentiels } from '../../api/referentiels'
 import { apiDocuments } from '../../api/documents'
 import { Bouton, Champ, Entree, Liste, ZoneTexte } from '../common/ui'
 import { extraireErreur } from '../../api/client'
 import { ANNEES_ACADEMIQUES, AIDES_VISIBILITE, formatTaille } from '../../utils/formats'
 import { PLAFOND_TAILLE_OCTETS } from '../../utils/roles'
+import { nettoyerTexteOcr, resumeTexteOcr, decrireVolumeTexte } from '../../utils/ocr'
 
 const schema = z.object({
   typeId: z.string().min(1, 'Sélectionnez le type de document.'),
@@ -29,7 +30,7 @@ const schema = z.object({
   contenu: z.string().optional(),
 })
 
-export function FormulaireDepot({ mode = 'fichier', fichierInitial = null, origine = 'IMPORT', surSucces, surAnnuler }) {
+export function FormulaireDepot({ mode = 'fichier', fichierInitial = null, origine = 'IMPORT', texteOcrInitial = '', surSucces, surAnnuler }) {
   const [fichier, setFichier] = useState(fichierInitial)
   const [erreursFichier, setErreursFichier] = useState([])
   const [types, setTypes] = useState([])
@@ -38,6 +39,9 @@ export function FormulaireDepot({ mode = 'fichier', fichierInitial = null, origi
   const [promotions, setPromotions] = useState([])
   const [modules, setModules] = useState([])
   const [envoi, setEnvoi] = useState(false)
+
+  // Texte reconnu par l'OCR du scanner (s'il arrive avec la capture)
+  const texteOcr = useMemo(() => nettoyerTexteOcr(texteOcrInitial), [texteOcrInitial])
 
   const {
     register,
@@ -88,6 +92,18 @@ export function FormulaireDepot({ mode = 'fichier', fichierInitial = null, origi
   useEffect(() => {
     if (typeChoisi) setValue('visibilite', typeChoisi.visibiliteDefaut)
   }, [typeChoisi, setValue])
+
+  // Préremplissage à partir du texte OCR du scan : la description alimente la
+  // recherche plein texte (le contenu des scans y entre donc dans l'index),
+  // le commentaire de version garde la trace de la reconnaissance.
+  useEffect(() => {
+    if (!texteOcr) return undefined
+    if (!getValues('description')) setValue('description', resumeTexteOcr(texteOcr, 1000))
+    if (!getValues('commentaire')) {
+      setValue('commentaire', `Scan de document — texte reconnu par OCR (${decrireVolumeTexte(texteOcr)})`.slice(0, 300))
+    }
+    return undefined
+  }, [texteOcr, getValues, setValue])
 
   const accepterFichier = (fichierChoisi) => {
     setErreursFichier([])
@@ -230,6 +246,19 @@ export function FormulaireDepot({ mode = 'fichier', fichierInitial = null, origi
             placeholder="Rédigez ici le contenu du document (annonce détaillée, note, résumé de cours…)…"
           />
         </Champ>
+      )}
+
+      {/* Texte reconnu par l’OCR du scanner (consultable, modifiable via le scanner) */}
+        {texteOcr && mode === 'fichier' && (
+        <details className="rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[13px] text-emerald-900">
+          <summary className="flex cursor-pointer items-center gap-2 font-medium">
+            <ScanText className="h-4 w-4 shrink-0" aria-hidden="true" />
+            Texte reconnu par l’OCR — {decrireVolumeTexte(texteOcr)} ; la description a été préremplie avec.
+          </summary>
+          <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap font-sans text-[12px] leading-relaxed text-emerald-900/80">
+            {texteOcr}
+          </pre>
+        </details>
       )}
 
       {/* Métadonnées d’indexation */}
