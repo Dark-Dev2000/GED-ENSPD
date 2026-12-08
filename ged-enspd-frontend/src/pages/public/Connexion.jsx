@@ -4,8 +4,9 @@
 
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, FileStack, Info } from 'lucide-react'
+import { Eye, EyeOff, Info } from 'lucide-react'
 import { Bouton, Champ, Entree, Carte } from '../../components/common/ui'
+import { LogoRuche } from '../../components/common/LogoRuche'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { useLangue } from '../../context/LangueContext'
@@ -51,10 +52,8 @@ export default function Connexion() {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex h-14 max-w-lg items-center justify-between px-4">
           <Link to="/accueil" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-800 text-white">
-              <FileStack className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <span className="text-sm font-bold tracking-tight text-slate-900">GED ENSPD</span>
+            <LogoRuche className="h-9 w-9 shrink-0" />
+            <span className="text-sm font-bold tracking-tight text-slate-900">La Ruche</span>
           </Link>
           <Link to="/inscription" className="text-sm font-medium text-brand-700 hover:underline underline-offset-4">
             {t('connexion.creerCompte')}

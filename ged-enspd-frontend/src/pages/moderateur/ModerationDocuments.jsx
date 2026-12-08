@@ -71,8 +71,9 @@ export default function ModerationDocuments() {
 
   const decider = async (decision, motif) => {
     try {
-      await apiModeration.decision(decisionDoc.id, { decision, motif })
-      toast.succes(decision === 'VALIDE' ? `« ${decisionDoc.titre} » a été validé et publié.` : `« ${decisionDoc.titre} » a été rejeté ; l’auteur est notifié du motif.`)
+      await apiModeration.decision(decisionDoc.document.id, { decision, motif })
+      toast.succes(decision === 'VALIDE' ? `« ${decisionDoc.document.titre} » a été validé et publié.` : `« ${decisionDoc.document.titre} » a été rejeté ; l’auteur est notifié du motif.`)
+      setDecisionDoc(null)
       recharger()
       rechargerCompteurs()
     } catch (e) {
@@ -82,7 +83,7 @@ export default function ModerationDocuments() {
 
   const suggererSuppression = async (motif) => {
     try {
-      await apiModeration.creerRequete({ type: 'SUPPRESSION_DOCUMENT', cibleId: decisionDoc.id, motif })
+      await apiModeration.creerRequete({ type: 'SUPPRESSION_DOCUMENT', cibleId: decisionDoc.document.id, motif })
       toast.info('Suggestion de suppression envoyée à l’administration.')
     } catch (e) {
       toast.erreur(extraireErreur(e).general)

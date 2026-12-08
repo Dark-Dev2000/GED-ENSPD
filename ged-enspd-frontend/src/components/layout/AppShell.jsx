@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Menu, X, Bell, LogOut, Search, MoreHorizontal, FileStack } from 'lucide-react'
+import { Menu, X, Bell, LogOut, Search, MoreHorizontal } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { useLangue } from '../../context/LangueContext'
@@ -11,6 +11,7 @@ import { useApi } from '../../hooks/useApi'
 import { apiCommunication } from '../../api/communication'
 import { sectionsNavigation, liensNavMobile } from './NavConfig'
 import { Avatar, BoutonIcone, MenuDeroulant, ElementMenu } from '../common/ui'
+import { LogoRuche } from '../common/LogoRuche'
 import { initiales, nomComplet } from '../../utils/formats'
 import { LIBELLES_ROLES } from '../../utils/roles'
 
@@ -18,11 +19,9 @@ function Logo() {
   const { t } = useLangue()
   return (
     <Link to="/explorateur" className="flex items-center gap-2.5">
-      <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-800 text-white">
-        <FileStack className="h-5 w-5" aria-hidden="true" />
-      </span>
+      <LogoRuche className="h-9 w-9 shrink-0" />
       <span className="leading-tight">
-        <span className="block text-sm font-bold tracking-tight text-slate-900">GED ENSPD</span>
+        <span className="block text-sm font-bold tracking-tight text-slate-900">La Ruche</span>
         <span className="block text-[11px] text-slate-500">{t('nav.logoSousTitre')}</span>
       </span>
     </Link>

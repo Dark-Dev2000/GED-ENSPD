@@ -5,7 +5,7 @@ from django.urls import include, path
 
 def sante(request):
     """Point de contrôle utilisé par les hébergeurs (Render health check, Docker, supervision)."""
-    return JsonResponse({'statut': 'ok', 'service': 'GED ENSPD API'})
+    return JsonResponse({'statut': 'ok', 'service': 'La Ruche — GED ENSPD API'})
 
 
 urlpatterns = [

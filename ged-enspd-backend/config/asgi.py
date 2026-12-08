@@ -1,4 +1,4 @@
-"""Point d'entrée ASGI pour le déploiement de la GED ENSPD."""
+"""Point d'entrée ASGI pour le déploiement de La Ruche (GED ENSPD)."""
 import os
 
 from django.core.asgi import get_asgi_application

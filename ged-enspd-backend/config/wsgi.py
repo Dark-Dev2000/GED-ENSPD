@@ -1,4 +1,4 @@
-"""Point d'entrée WSGI pour le déploiement de la GED ENSPD."""
+"""Point d'entrée WSGI pour le déploiement de La Ruche (GED ENSPD)."""
 import os
 
 from django.core.wsgi import get_wsgi_application

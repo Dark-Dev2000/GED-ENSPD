@@ -9,11 +9,12 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  FolderTree, Search, ShieldCheck, GitBranch, BellRing, Archive, Upload, FileStack, FileText,
+  FolderTree, Search, ShieldCheck, GitBranch, BellRing, Archive, Upload, FileText,
   GraduationCap, Presentation, Shield, UserCog, ArrowRight, CheckCircle2, Bell, Users, Loader2,
   ChevronDown, Send,
 } from 'lucide-react'
 import { Bouton, Carte } from '../../components/common/ui'
+import { LogoRuche } from '../../components/common/LogoRuche'
 import { useAuth } from '../../context/AuthContext'
 import { useLangue } from '../../context/LangueContext'
 
@@ -408,11 +409,9 @@ function SceneAnimee() {
       <Carte className="relative overflow-hidden p-5">
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-800 text-white">
-              <FileStack className="h-4 w-4" aria-hidden="true" />
-            </span>
+            <LogoRuche className="h-8 w-8 shrink-0" titre="La Ruche (illustration)" />
             <div className="leading-tight">
-              <p className="text-[13px] font-bold text-slate-900">GED ENSPD</p>
+              <p className="text-[13px] font-bold text-slate-900">La Ruche</p>
               <p className="text-[11px] text-slate-500">{t('accueil.scene.explorateur')}</p>
             </div>
           </div>
@@ -652,12 +651,10 @@ export default function Accueil() {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex h-16 max-w-contenu items-center justify-between px-4 lg:px-8">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-800 text-white">
-              <FileStack className="h-5 w-5" aria-hidden="true" />
-            </span>
+            <LogoRuche className="h-9 w-9 shrink-0" />
             <span className="leading-tight">
-              <span className="block text-sm font-bold tracking-tight text-slate-900">GED ENSPD</span>
-              <span className="block text-[11px] text-slate-500">Gestion électronique des documents</span>
+              <span className="block text-sm font-bold tracking-tight text-slate-900">La Ruche</span>
+              <span className="block text-[11px] text-slate-500">La ruche documentaire de l’ENSPD</span>
             </span>
           </div>
           <nav className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex" aria-label="Navigation de la page d’accueil">

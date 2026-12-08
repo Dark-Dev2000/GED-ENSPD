@@ -317,6 +317,22 @@ export function FormulaireDepot({ mode = 'fichier', fichierInitial = null, origi
             ))}
           </Liste>
         </Champ>
+
+        <Champ
+          label="Description"
+          obligatoire
+          className="sm:col-span-2"
+          erreur={errors.description?.message}
+          aide="Elle alimente la recherche plein texte : décrivez le contenu et l’usage du document."
+          pour="description"
+        >
+          <ZoneTexte
+            id="description"
+            {...register('description')}
+            erreur={Boolean(errors.description)}
+            placeholder="Ex. : Support de cours du module Algorithmique : complexité, arbres équilibrés, graphes et programmation dynamique, avec exercices corrigés…"
+          />
+        </Champ>
       </div>
 
       {visibilite && (

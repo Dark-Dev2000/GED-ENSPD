@@ -52,6 +52,13 @@ via axios, sans rendu de composants).
   nouvellement créé → redirection vers `/explorateur`* ✓ ; erreur inline
   « Ce matricule est déjà utilisé. » ✓ ; formulaire de dépôt : promotions
   chargées après choix de la filière ✓.
+- **Mode API réelle (VITE_USE_MOCK=false + serveur Django)** : vérification de
+  bout en bout sur un serveur Django réel — les promotions sont chargées depuis
+  `GET /api/referentiels/promotions/?filiere=N` (format `{results, count}`
+  conforme au contrat), l'inscription `POST /api/auth/inscription/` valide le
+  couple filière/promotion (refus correct d'une promotion hors filière), le
+  compte est créé et la connexion avec ce compte aboutit ✓ (tests curl et
+  parcours navigateur complets).
 - **Tests unitaires** : `npm test` → **55/55** (51 existants + 4 nouveaux) ✓.
   Vérification anti-régression : en réintroduisant temporairement l'ancien code
   (sans `forwardRef`), les 4 nouveaux tests échouent — ils attrapent bien le bug.
@@ -61,6 +68,16 @@ via axios, sans rendu de composants).
   pytest nécessitent PostgreSQL et n'ont pas pu être exécutés dans l'environnement
   d'analyse (aucune modification du code Django de l'inscription n'a été faite ;
   la vue et le modèle ont été relus et sont cohérents avec le serveur simulé).
+
+### Symptôme d'un projet non corrigé
+
+Si la liste « Promotion » reste bloquée sur « Choisissez d'abord une filière »
+et que la soumission affiche « Required » sous des champs pourtant remplis, la
+version **d'origine** est encore en cours d'exécution. Vérifier que
+`frontend/src/components/common/ui.jsx` contient bien `forwardRef` (correctif
+clé), puis relancer le serveur de développement. Le warning React
+« Function components cannot be given refs » dans la console du navigateur
+trahit l'ancien code.
 
 ## 4. Observations sans impact bloquant (état du projet)
 

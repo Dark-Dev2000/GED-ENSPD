@@ -45,14 +45,14 @@ export const FR = {
     monProfil: 'Mon profil',
     notificationsAnnonces: 'Notifications et annonces',
     deconnexionMessage: 'Vous êtes déconnecté. À bientôt !',
-    logoSousTitre: 'Gestion des documents',
+    logoSousTitre: 'La ruche documentaire de l’ENSPD',
   },
 
   accueil: {
     badge: 'Projet étudiant — École Nationale Supérieure Polytechnique de Douala',
     titre: 'La documentation de l’ENSPD, enfin au même endroit.',
     sousTitre:
-      'GED ENSPD centralise, classe et sécurise les documents utiles à toutes les filières et à toutes les promotions : cours, fiches de TD, annales, comptes rendus de TP, rapports et formulaires officiels. Déposez un document une fois — il reste trouvable, versionné et diffusable pour tout le monde.',
+      'La Ruche centralise, classe et sécurise les documents utiles à toutes les filières et à toutes les promotions de l’ENSPD : cours, fiches de TD, annales, comptes rendus de TP, rapports et formulaires officiels. Déposez un document une fois — il trouve sa cellule, reste trouvable, versionné et diffusable pour tout le monde.',
     ctaConnexion: 'Se connecter',
     ctaInscription: 'Créer un compte étudiant',
     ctaOuvrir: 'Ouvrir la plateforme',
@@ -132,14 +132,14 @@ export const FR = {
     ctaTexte:
       'Connectez-vous avec votre matricule ou votre e-mail institutionnel, explorez les documents de votre promotion et déposez votre première contribution. Les comptes de démonstration sont présentés sur la page de connexion.',
     footerLigne1:
-      'GED ENSPD — Projet de gestion électronique des documents, conçu par les étudiants de Génie Logiciel 3, dans le cadre du cours « Concepts généraux des systèmes d’information ». Année académique 2026-2027.',
+      'La Ruche — la ruche documentaire de l’ENSPD. Projet de gestion électronique des documents conçu par les étudiants de Génie Logiciel 3, dans le cadre du cours « Concepts généraux des systèmes d’information ». Année académique 2026-2027.',
     footerLigne2: 'École Nationale Supérieure Polytechnique de Douala',
   },
 
   connexion: {
     creerCompte: 'Créer un compte',
     titre: 'Connexion à la plateforme',
-    sousTitre: 'Votre rôle (étudiant, enseignant, modérateur ou administrateur) est déduit de votre compte.',
+    sousTitre: 'Chaque document trouve sa cellule. Votre rôle (étudiant, enseignant, modérateur ou administrateur) est déduit de votre compte.',
     identifiantLabel: 'Matricule ou e-mail institutionnel',
     identifiantPlaceholder: 'Ex. : ENSPD-2023-0154 ou prenom.nom@enspd.cm',
     mdpLabel: 'Mot de passe',
@@ -321,14 +321,14 @@ export const EN = {
     monProfil: 'My profile',
     notificationsAnnonces: 'Notifications & announcements',
     deconnexionMessage: 'You are logged out. See you soon!',
-    logoSousTitre: 'Document management',
+    logoSousTitre: 'The ENSPD document hive',
   },
 
   accueil: {
     badge: 'Student project — National Higher Polytechnic School of Douala (ENSPD)',
     titre: 'ENSPD course documents, finally in one place.',
     sousTitre:
-      'GED ENSPD centralizes, organizes and secures the documents useful to every program and every class year: lecture notes, tutorials, past exams, lab reports, projects and official forms. Upload a document once — it stays findable, versioned and shareable with everyone.',
+      'La Ruche — the ENSPD document hive — centralizes, organizes and secures the documents useful to every program and every class year: lecture notes, tutorials, past exams, lab reports, projects and official forms. Upload a document once — it finds its cell, stays findable, versioned and shareable with everyone.',
     ctaConnexion: 'Log in',
     ctaInscription: 'Create a student account',
     ctaOuvrir: 'Open the platform',
@@ -408,14 +408,14 @@ export const EN = {
     ctaTexte:
       'Log in with your student ID or institutional e-mail, browse the documents of your class year and submit your first contribution. Demo accounts are listed on the login page.',
     footerLigne1:
-      'GED ENSPD — Electronic document management project, designed by Software Engineering 3 students, as part of the course “General concepts of information systems”. Academic year 2026-2027.',
+      'La Ruche — the ENSPD document hive. Electronic document management project designed by Software Engineering 3 students, as part of the course “General concepts of information systems”. Academic year 2026-2027.',
     footerLigne2: 'National Higher Polytechnic School of Douala',
   },
 
   connexion: {
     creerCompte: 'Create an account',
     titre: 'Log in to the platform',
-    sousTitre: 'Your role (student, lecturer, moderator or administrator) is inferred from your account.',
+    sousTitre: 'Every document finds its cell. Your role (student, lecturer, moderator or administrator) is inferred from your account.',
     identifiantLabel: 'Student ID or institutional e-mail',
     identifiantPlaceholder: 'E.g.: ENSPD-2023-0154 or firstname.lastname@enspd.cm',
     mdpLabel: 'Password',

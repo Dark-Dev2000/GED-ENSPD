@@ -1,9 +1,9 @@
 {
-  "name": "ged-enspd-frontend",
+  "name": "la-ruche-frontend",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "GED ENSPD — Front-end React (plateforme de gestion électronique des documents de l'ENSPD)",
+  "description": "La Ruche — GED de l'ENSPD (front-end React : chaque document trouve sa cellule)",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

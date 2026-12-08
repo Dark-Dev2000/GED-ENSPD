@@ -1,7 +1,7 @@
 {
-  "name": "GED ENSPD — Gestion électronique des documents",
-  "short_name": "GED ENSPD",
-  "description": "Plateforme de gestion documentaire de l'École Nationale Supérieure Polytechnique de Douala",
+  "name": "La Ruche — GED de l'ENSPD",
+  "short_name": "La Ruche",
+  "description": "La ruche documentaire de l'École Nationale Supérieure Polytechnique de Douala — chaque document trouve sa cellule",
   "lang": "fr",
   "start_url": "/",
   "display": "standalone",

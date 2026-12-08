@@ -1,8 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#00355F"/>
-  <path d="M20 14h16l10 10v26a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z" fill="#EFF5FA"/>
-  <path d="M36 14l10 10H36z" fill="#B4CDE2"/>
-  <rect x="22" y="30" width="20" height="2.5" rx="1.25" fill="#00355F"/>
-  <rect x="22" y="36" width="20" height="2.5" rx="1.25" fill="#40709F"/>
-  <rect x="22" y="42" width="13" height="2.5" rx="1.25" fill="#89ADD0"/>
+  <!-- La Ruche — logo inspiré du sceau de l'ENSPD (abeille et alvéoles, bleu et or) -->
+  <defs>
+    <linearGradient id="rucheFond" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0F5CAD"/>
+      <stop offset="1" stop-color="#04305C"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#rucheFond)"/>
+  <!-- alvéoles satellites -->
+  <path d="M13 7.5l4.76 2.75v5.5L13 18.5l-4.76-2.75v-5.5z" fill="#FFC72C" opacity=".42"/>
+  <path d="M51 45.5l4.76 2.75v5.5L51 56.5l-4.76-2.75v-5.5z" fill="#FFC72C" opacity=".34"/>
+  <!-- alvéole principale -->
+  <path d="M32 12l14.72 8.5v17L32 46l-14.72-8.5v-17z" fill="#0A4178" stroke="#FFC72C" stroke-width="3" stroke-linejoin="round"/>
+  <!-- ailes -->
+  <ellipse cx="25" cy="20.5" rx="6" ry="3" transform="rotate(-38 25 20.5)" fill="#E8F1FA" opacity=".92"/>
+  <ellipse cx="39" cy="20.5" rx="6" ry="3" transform="rotate(38 39 20.5)" fill="#E8F1FA" opacity=".92"/>
+  <!-- antennes -->
+  <path d="M30.9 18.2q-1.5-2.6-2.9-3" fill="none" stroke="#FFC72C" stroke-width="1.1" stroke-linecap="round"/>
+  <path d="M33.1 18.2q1.5-2.6 2.9-3" fill="none" stroke="#FFC72C" stroke-width="1.1" stroke-linecap="round"/>
+  <!-- tête -->
+  <circle cx="32" cy="20.8" r="3.2" fill="#041F3C"/>
+  <!-- corps rayé -->
+  <ellipse cx="32" cy="31" rx="6.5" ry="8" fill="#FFC72C"/>
+  <rect x="26.3" y="26" width="11.4" height="2.4" rx="1.2" fill="#062E56"/>
+  <rect x="25.5" y="29.8" width="13" height="2.4" rx="1.2" fill="#062E56"/>
+  <rect x="26.3" y="33.6" width="11.4" height="2.4" rx="1.2" fill="#062E56"/>
+  <!-- dard -->
+  <path d="M31 38.5h2L32 41.5z" fill="#FFC72C"/>
 </svg>

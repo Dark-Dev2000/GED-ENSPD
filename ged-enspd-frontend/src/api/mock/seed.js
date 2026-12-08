@@ -363,7 +363,7 @@ export function creerSeed() {
 
   // ---- Annonces ----
   db.annonces.push({ id: idAnn(), auteurId: moderateurGit.id, titre: 'Réunion des délégués — préparation des examens', contenu: 'Les délégués des filières GIT sont invités à la réunion de préparation du calendrier d’examens, vendredi à 15 h, amphi B.', typeCible: 'DEPARTEMENT', idCible: 1, datePublication: jours(10) })
-  db.annonces.push({ id: idAnn(), auteurId: admin.id, titre: 'Lancement officiel de la plateforme GED ENSPD', contenu: "La plateforme de gestion électronique des documents est ouverte pour toutes les filières et toutes les promotions. Créez votre compte, explorez les documents de votre département et invitez vos camarades.", typeCible: 'ECOLE', idCible: null, datePublication: jours(1) })
+  db.annonces.push({ id: idAnn(), auteurId: admin.id, titre: 'Lancement officiel de La Ruche — la GED de l’ENSPD', contenu: "La ruche documentaire est ouverte pour toutes les filières et toutes les promotions : chaque document trouve sa cellule. Créez votre compte, explorez les documents de votre département et invitez vos camarades.", typeCible: 'ECOLE', idCible: null, datePublication: jours(1) })
   db.annonces.push({ id: idAnn(), auteurId: enseignantGit.id, titre: 'Changement de salle — Bases de données', contenu: 'Le cours de jeudi du module Bases de données aura lieu en salle L2 au lieu de L1.', typeCible: 'PROMOTION', idCible: promotionsParFiliere[1].ING3, datePublication: jours(3) })
   db.annonces.push({ id: idAnn(), auteurId: moderateurGit.id, titre: 'Collecte des fiches de TD — Génie Logiciel', contenu: 'Les fiches de TD des modules du semestre 6 peuvent désormais être déposées sur la plateforme ; elles seront validées sous 48 h.', typeCible: 'FILIERE', idCible: 1, datePublication: jours(6) })
   db.annonces.push({ id: idAnn(), auteurId: admin.id, titre: 'Maintenance mensuelle de la plateforme', contenu: 'Un entretien technique est prévu samedi de 6 h à 8 h : le service sera momentanément indisponible.', typeCible: 'ECOLE', idCible: null, datePublication: jours(25) })
@@ -375,7 +375,7 @@ export function creerSeed() {
   notification(nadège.id, 'DEPOT_VALIDE', 'Dépôt validé', 'Votre document « Rapport de stage — plateforme de suivi logistique » a été validé et publié.', '/documents/5', true, jours(99))
   notification(nadège.id, 'DEPOT_REJETE', 'Dépôt rejeté', '« Annales — Compilation 2024 » a été rejeté : document déjà disponible en version officielle dans le dépôt du module.', '/documents/11', false, jours(7))
   notification(nadège.id, 'NOUVEAU_DOCUMENT', 'Nouveau document dans votre filière', '« Fiche TD 3 — SQL avancé (jointures et sous-requêtes) » a été publié pour Génie Logiciel.', '/documents/3', false, jours(12))
-  notification(nadège.id, 'ANNONCE', 'Annonce — Lancement officiel de la plateforme GED ENSPD', 'La plateforme de gestion électronique des documents est ouverte pour toutes les filières et toutes les promotions…', '/notifications', false, jours(1))
+  notification(nadège.id, 'ANNONCE', 'Annonce — Lancement officiel de La Ruche — la GED de l’ENSPD', 'La ruche documentaire est ouverte pour toutes les filières et toutes les promotions : chaque document trouve sa cellule…', '/notifications', false, jours(1))
   notification(nadège.id, 'ANNONCE', 'Annonce — Collecte des fiches de TD — Génie Logiciel', 'Les fiches de TD des modules du semestre 6 peuvent désormais être déposées sur la plateforme…', '/notifications', false, jours(6))
   notification(nadège.id, 'NOUVEAU_DOCUMENT', 'Nouveau document — Cours — Analyse 2 (tronc commun)', 'Un nouveau cours a été publié et est accessible à toute l’école.', '/documents/15', true, jours(34))
   notification(franklin.id, 'DEPOT_VALIDE', 'Dépôt validé', 'Votre compte rendu « Compte rendu TP 4 — Sockets TCP/IP » a été validé et publié.', '/documents/4', true, jours(19))
@@ -418,7 +418,7 @@ export function creerSeed() {
   journal(moderateurGit.id, 'REQUETE_EMISE', 'REQUETE', 1, 'Suggestion de suppression du document « Document de test ».', jours(2))
   journal(nadège.id, 'SIGNALEMENT', 'COMMENTAIRE', 6, 'Signalement d’un commentaire : publicité et démarchage.', jours(2))
   journal(enseignantAttente.id, 'CONNEXION', 'SESSION', null, 'Tentative de connexion : compte en attente de validation.', jours(5))
-  journal(admin.id, 'ANNONCE', 'ANNONCE', 2, "Publication de l’annonce « Lancement officiel de la plateforme GED ENSPD ».", jours(1))
+  journal(admin.id, 'ANNONCE', 'ANNONCE', 2, "Publication de l’annonce « Lancement officiel de La Ruche — la GED de l’ENSPD ».", jours(1))
 
   // Tri chronologique décroissant du journal
   db.journal.sort((a, b) => new Date(b.date) - new Date(a.date))

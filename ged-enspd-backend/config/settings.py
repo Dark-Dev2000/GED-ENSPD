@@ -1,5 +1,5 @@
 """
-Paramètres Django de la GED ENSPD (phase back-end).
+Paramètres Django de La Ruche (GED ENSPD) (phase back-end).
 
 PostgreSQL en priorité : les accès se configurent par variables d'environnement
 (voir .env.example) — DB_NAME, DB_USER, DB_PASSWORD, DB_HOST, DB_PORT — ou par

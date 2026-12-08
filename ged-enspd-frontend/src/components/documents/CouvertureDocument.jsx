@@ -29,7 +29,7 @@ export function CouvertureDocument({ document, compacte = false, className = '' 
     >
       <span className={`h-[6.5%] min-h-[3px] w-full ${bandeau}`} />
       <span className="flex min-h-0 flex-1 flex-col px-[9%] pt-[7%]">
-        <span className={`font-semibold uppercase tracking-[0.14em] text-slate-400 ${tailles.institution}`}>ENSPD · GED</span>
+        <span className={`font-semibold uppercase tracking-[0.14em] text-slate-400 ${tailles.institution}`}>ENSPD · LA RUCHE</span>
         <span className={`mt-[5%] line-clamp-3 font-serif font-semibold leading-[1.3] text-slate-800 ${tailles.titre}`}>
           {document.titre}
         </span>

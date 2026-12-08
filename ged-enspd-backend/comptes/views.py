@@ -186,7 +186,7 @@ def mot_de_passe_oublie(request):
         )
         lien = f'{getattr(settings, "GED_URL_FRONTEND", "http://localhost:3000")}/reinitialiser-mot-de-passe?jeton={jeton.jeton}'
         send_mail(
-            'GED ENSPD — réinitialisation de votre mot de passe',
+            'La Ruche (GED ENSPD) — réinitialisation de votre mot de passe',
             f'Bonjour {u.prenom},\n\nCliquez sur ce lien pour choisir un nouveau mot de passe (valable 24 h) :\n{lien}\n\nSi vous n’êtes pas à l’origine de cette demande, ignorez ce message.',
             settings.DEFAULT_FROM_EMAIL,
             [u.email],
