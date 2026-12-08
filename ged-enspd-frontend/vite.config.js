@@ -26,5 +26,8 @@ export default defineConfig({
     setupFiles: './src/test/setup.js',
     globals: true,
     css: true,
+    // Les tests unitaires s'exécutent toujours contre le serveur simulé,
+    // indépendamment du .env (qui peut pointer vers l'API Django réelle).
+    env: { VITE_USE_MOCK: 'true' },
   },
 })
