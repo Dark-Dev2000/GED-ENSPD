@@ -8,10 +8,11 @@ import { useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Upload, FileText, X, Camera, Info, ScanText } from 'lucide-react'
+import { Upload, FileText, X, Camera, Info, ScanText, Eye } from 'lucide-react'
 import { apiReferentiels } from '../../api/referentiels'
 import { apiDocuments } from '../../api/documents'
 import { Bouton, Champ, Entree, Liste, ZoneTexte } from '../common/ui'
+import { ApercuFichier } from './ApercuFichier'
 import { extraireErreur } from '../../api/client'
 import { ANNEES_ACADEMIQUES, AIDES_VISIBILITE, formatTaille } from '../../utils/formats'
 import { PLAFOND_TAILLE_OCTETS } from '../../utils/roles'
@@ -58,6 +59,10 @@ export function FormulaireDepot({ mode = 'fichier', fichierInitial = null, origi
   const typeId = watch('typeId')
   const filiereId = watch('filiereId')
   const visibilite = watch('visibilite')
+  // Suivi du contenu rédigé (création directe) pour l'aperçu en temps réel
+  const titreRendu = watch('titre')
+  const descriptionRendu = watch('description')
+  const contenuRendu = watch('contenu')
 
   const typeChoisi = useMemo(() => types.find((t) => String(t.id) === String(typeId)), [types, typeId])
 
@@ -235,6 +240,16 @@ export function FormulaireDepot({ mode = 'fichier', fichierInitial = null, origi
               ))}
             </div>
           )}
+          {/* Aperçu avant dépôt : contrôle du contenu (import ou capture du scanner) */}
+          {fichier && (
+            <div className="mt-3">
+              <p className="mb-2 flex items-center gap-1.5 text-[13px] font-semibold text-slate-700">
+                <Eye className="h-4 w-4 text-brand-700" aria-hidden="true" />
+                Aperçu du document — vérifiez le contenu avant de soumettre
+              </p>
+              <ApercuFichier fichier={fichier} />
+            </div>
+          )}
         </div>
       )}
 
@@ -246,6 +261,25 @@ export function FormulaireDepot({ mode = 'fichier', fichierInitial = null, origi
             placeholder="Rédigez ici le contenu du document (annonce détaillée, note, résumé de cours…)…"
           />
         </Champ>
+      )}
+
+      {/* Aperçu du rendu pour la création directe : le texte apparaît tel qu'il sera lu sur la fiche */}
+      {mode === 'texte' && (
+        <div className="rounded-xl border border-slate-200 bg-white p-4">
+          <p className="mb-3 flex items-center gap-1.5 text-[13px] font-semibold text-slate-700">
+            <Eye className="h-4 w-4 text-brand-700" aria-hidden="true" />
+            Aperçu du rendu — tel qu'il apparaîtra sur la fiche du document
+          </p>
+          <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
+            <h4 className="text-base font-semibold text-slate-900">{titreRendu?.trim() || 'Titre du document'}</h4>
+            {descriptionRendu?.trim() && <p className="mt-1 text-[13px] leading-relaxed text-slate-600">{descriptionRendu}</p>}
+            {contenuRendu?.trim() ? (
+              <pre className="mt-3 whitespace-pre-wrap font-sans text-sm leading-relaxed text-slate-700">{contenuRendu}</pre>
+            ) : (
+              <p className="mt-3 text-sm italic text-slate-400">Le contenu rédigé apparaîtra ici en temps réel.</p>
+            )}
+          </div>
+        </div>
       )}
 
       {/* Texte reconnu par l’OCR du scanner (consultable, modifiable via le scanner) */}

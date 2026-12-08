@@ -12,7 +12,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Camera, CheckCircle2, AlertCircle, RefreshCw, SwitchCamera, Zap, ZapOff,
-  ArrowRight, Info, Loader2, ScanLine, ScanText,
+  ArrowRight, Info, Loader2, ScanLine, ScanText, Maximize2, X,
 } from 'lucide-react'
 import { Carte, Bouton, EnTetePage, Chargement } from '../../components/common/ui'
 import { nettoyerTexteOcr, estTexteUtilisable, decrireVolumeTexte } from '../../utils/ocr'
@@ -47,6 +47,7 @@ export default function Scanner() {
   const [ocrEtat, setOcrEtat] = useState(OCR_ETATS.INACTIF)
   const [ocrProgression, setOcrProgression] = useState(0)
   const [ocrTexte, setOcrTexte] = useState('') // texte reconnu, modifiable avant le dépôt
+  const [agrandie, setAgrandie] = useState(false) // aperçu de la capture en plein écran
 
   /** Remet l'OCR à zéro (nouvelle capture ou reprise du flux). */
   const reinitialiserOcr = () => {
@@ -54,6 +55,16 @@ export default function Scanner() {
     setOcrProgression(0)
     setOcrTexte('')
   }
+
+  // Aperçu agrandi : fermeture au clavier (Échap), comme dans la Visionneuse
+  useEffect(() => {
+    if (!agrandie) return undefined
+    const echap = (e) => {
+      if (e.key === 'Escape') setAgrandie(false)
+    }
+    window.addEventListener('keydown', echap)
+    return () => window.removeEventListener('keydown', echap)
+  }, [agrandie])
 
   /** Reconnaissance de texte sur la capture : tesseract.js est chargé à la
    * demande (chunk séparé) et les modèles fra+eng sont téléchargés au premier
@@ -313,7 +324,13 @@ export default function Scanner() {
             </div>
             <div className="mt-2 flex items-center justify-between text-xs text-slate-500">
               <span className="truncate">{capture.name}</span>
-              <span className="shrink-0">{(capture.size / (1024 * 1024)).toFixed(2)} Mo</span>
+              <span className="flex shrink-0 items-center gap-2">
+                <span>{(capture.size / (1024 * 1024)).toFixed(2)} Mo</span>
+                <Bouton variante="fantome" taille="sm" onClick={() => setAgrandie(true)} title="Voir la capture en grand pour vérifier la lisibilité">
+                  <Maximize2 className="h-3.5 w-3.5" />
+                  Agrandir
+                </Bouton>
+              </span>
             </div>
 
             {/* OCR intégré : reconnaissance du texte de la capture, modifiable */}
@@ -437,6 +454,35 @@ export default function Scanner() {
           </li>
         </ul>
       </Carte>
+
+      {/* Aperçu agrandi du résultat du scan : contrôle de lisibilité avant le dépôt */}
+      {agrandie && capture && (
+        <div
+          className="fixed inset-0 z-[95] flex flex-col bg-slate-900/95 p-3 sm:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Résultat du scan en grand"
+          onClick={() => setAgrandie(false)}
+        >
+          <div className="flex items-center justify-between gap-3 pb-3">
+            <p className="min-w-0 flex-1 truncate text-sm font-medium text-slate-100">
+              {capture.name} — vérifiez la lisibilité avant de procéder au dépôt
+            </p>
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); setAgrandie(false) }}
+              aria-label="Fermer l'aperçu agrandi"
+              title="Fermer (Échap)"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-900/70 text-white transition-colors hover:bg-slate-900"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+          <div className="flex min-h-0 flex-1 items-center justify-center" onClick={(e) => e.stopPropagation()}>
+            <img src={apercu} alt="Document capturé, en grand" className="max-h-full max-w-full rounded-lg object-contain" />
+          </div>
+        </div>
+      )}
     </div>
   )
 }
