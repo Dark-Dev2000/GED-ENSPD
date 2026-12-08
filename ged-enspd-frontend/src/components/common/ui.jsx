@@ -44,7 +44,7 @@ export function BoutonIcone({ className = '', children, label, ...props }) {
       type="button"
       aria-label={label}
       title={label}
-      className={`inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 disabled:opacity-40 ${className}`}
+      className={`inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 disabled:opacity-40 ${className}`}
       {...props}
     >
       {children}
@@ -145,7 +145,10 @@ export function Champ({ label, erreur, aide, obligatoire = false, className = ''
 }
 
 const CLASSE_SAISIE =
-  'w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 disabled:bg-slate-50 disabled:text-slate-400'
+  // text-base sur mobile : iOS Safari zoome automatiquement sur un champ de
+  // moins de 16 px — source principale d'une interface « qui bouge » sur
+  // téléphone. Au-delà de sm, retour à la densité desktop.
+  'w-full rounded-lg border bg-white px-3 py-2 text-base text-slate-800 placeholder:text-slate-400 transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 disabled:bg-slate-50 disabled:text-slate-400 sm:text-sm'
 
 export function Entree({ erreur = false, className = '', ...props }) {
   return <input className={`${CLASSE_SAISIE} ${erreur ? 'border-red-300 focus:ring-red-500/30' : 'border-slate-300'} ${className}`} {...props} />

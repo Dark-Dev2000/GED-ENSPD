@@ -13,6 +13,7 @@ import {
   Carte, Entree, Liste,
 } from '../../components/common/ui'
 import { DialogueConfirmation } from '../../components/common/Modal'
+import { CouvertureDocument } from '../../components/documents/CouvertureDocument'
 import { extraireErreur } from '../../api/client'
 import { dateRelative, LIBELLES_STATUT } from '../../utils/formats'
 import { useDebounce } from '../../hooks/useDebounce'
@@ -114,18 +115,23 @@ export default function GestionDocuments() {
           {documents.map((d) => (
             <Carte key={d.id} className="p-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Link to={`/documents/${d.id}`} className="text-sm font-semibold text-slate-900 hover:text-brand-700 hover:underline underline-offset-4">
-                      {d.titre}
-                      {d.supprime && <span className="ml-2 text-xs font-medium text-red-600">(corbeille)</span>}
-                    </Link>
-                    <BadgeStatut statut={d.statut} />
-                    <BadgeVisibilite visibilite={d.visibilite} />
+                <div className="flex min-w-0 gap-3">
+                  <Link to={`/documents/${d.id}`} className="shrink-0" aria-label={`Ouvrir ${d.titre}`}>
+                    <CouvertureDocument document={d} compacte className="w-12" />
+                  </Link>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link to={`/documents/${d.id}`} className="text-sm font-semibold text-slate-900 hover:text-brand-700 hover:underline underline-offset-4">
+                        {d.titre}
+                        {d.supprime && <span className="ml-2 text-xs font-medium text-red-600">(corbeille)</span>}
+                      </Link>
+                      <BadgeStatut statut={d.statut} />
+                      <BadgeVisibilite visibilite={d.visibilite} />
+                    </div>
+                    <p className="mt-1 text-[13px] text-slate-500">
+                      {d.type?.libelle} — {d.promotion?.code || d.filiere?.nom || '—'} — {d.auteur?.nomComplet} — déposé {dateRelative(d.dateDepot)}
+                    </p>
                   </div>
-                  <p className="mt-1 text-[13px] text-slate-500">
-                    {d.type?.libelle} — {d.promotion?.code || d.filiere?.nom || '—'} — {d.auteur?.nomComplet} — déposé {dateRelative(d.dateDepot)}
-                  </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 sm:justify-end">
                   {!d.supprime && d.statut === 'VALIDE' && (

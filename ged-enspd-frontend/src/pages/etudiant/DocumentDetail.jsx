@@ -2,13 +2,12 @@
  * historique des versions, commentaires et signalement. */
 
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import {
-  AlertTriangle, ArrowLeft, Flag, FileText, Download, Archive, ArchiveRestore,
+  AlertTriangle, ArrowLeft, Flag, Download, Archive, ArchiveRestore,
   Trash2, RotateCcw, Pencil,
 } from 'lucide-react'
 import { apiDocuments } from '../../api/documents'
-import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { useApi } from '../../hooks/useApi'
 import {
@@ -18,6 +17,7 @@ import { Modale } from '../../components/common/Modal'
 import { Visionneuse } from '../../components/documents/Visionneuse'
 import { ListeVersions } from '../../components/documents/ListeVersions'
 import { Commentaires } from '../../components/documents/Commentaires'
+import { ModaleEditionDocument, ModaleNouvelleVersion } from '../../components/documents/ModaleEditionDocument'
 import { formatDate, formatDateHeure, formatTaille, LIBELLES_VISIBILITE, LIBELLES_ORIGINE, nomComplet as _nc } from '../../utils/formats'
 import { extraireErreur } from '../../api/client'
 
@@ -33,11 +33,12 @@ function LigneMeta({ libelle, valeur }) {
 export default function DocumentDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { utilisateur } = useAuth()
   const toast = useToast()
   const [signalementOuvert, setSignalementOuvert] = useState(false)
   const [motifSignalement, setMotifSignalement] = useState('')
   const [envoiSignalement, setEnvoiSignalement] = useState(false)
+  const [editionOuverte, setEditionOuverte] = useState(false)
+  const [versionOuverte, setVersionOuverte] = useState(false)
 
   const { data: document, chargement, erreur, recharger } = useApi(() => apiDocuments.detail(id), [id])
   const { data: reponseCommentaires, recharger: rechargerCommentaires } = useApi(() => apiDocuments.commentaires(id), [id])
@@ -105,17 +106,20 @@ export default function DocumentDetail() {
       </div>
 
       {document.statut === 'REJETE' && document.motifRejet && (
-        <div className="mb-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3" role="alert">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" aria-hidden="true" />
-          <div className="text-sm text-red-800">
-            <p className="font-semibold">Ce dépôt a été rejeté par un modérateur</p>
-            <p className="mt-0.5">Motif : {document.motifRejet}</p>
-            {droits.nouvelleVersion && (
-              <p className="mt-1 text-[13px]">
-                Vous pouvez corriger et renvoyer une nouvelle version depuis <Link to="/mes-documents" className="font-medium underline underline-offset-4">Mes documents</Link>.
-              </p>
-            )}
+        <div className="mb-5 flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 sm:flex-row sm:items-start sm:justify-between" role="alert">
+          <div className="flex items-start gap-3 text-sm text-red-800">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" aria-hidden="true" />
+            <div>
+              <p className="font-semibold">Ce dépôt a été rejeté par un modérateur</p>
+              <p className="mt-0.5">Motif : {document.motifRejet}</p>
+            </div>
           </div>
+          {droits.nouvelleVersion && (
+            <Bouton variante="danger" taille="sm" className="shrink-0" onClick={() => setVersionOuverte(true)}>
+              <RotateCcw className="h-4 w-4" />
+              Corriger et renvoyer
+            </Bouton>
+          )}
         </div>
       )}
 
@@ -169,13 +173,17 @@ export default function DocumentDetail() {
           <Carte className="p-5">
             <h2 className="text-sm font-semibold text-slate-900">Actions</h2>
             <div className="mt-3 flex flex-col gap-2">
+              {droits.modifier && (
+                <Bouton variante="primaire" className="justify-start" onClick={() => setEditionOuverte(true)}>
+                  <Pencil className="h-4 w-4" />
+                  Modifier les métadonnées
+                </Bouton>
+              )}
               {droits.nouvelleVersion && (
-                <Link to="/mes-documents" className="block">
-                  <Bouton variante="secondaire" className="w-full justify-start">
-                    <Pencil className="h-4 w-4" />
-                    Gérer mon document
-                  </Bouton>
-                </Link>
+                <Bouton variante="secondaire" className="justify-start" onClick={() => setVersionOuverte(true)}>
+                  <RotateCcw className="h-4 w-4" />
+                  Ajouter une nouvelle version
+                </Bouton>
               )}
               {droits.signaler && (
                 <Bouton variante="dangerFantome" className="justify-start" onClick={() => setSignalementOuvert(true)}>
@@ -212,6 +220,28 @@ export default function DocumentDetail() {
           )}
         </div>
       </div>
+
+      <ModaleEditionDocument
+        document={document}
+        ouvert={editionOuverte}
+        surFermer={() => setEditionOuverte(false)}
+        surSucces={() => {
+          setEditionOuverte(false)
+          recharger()
+        }}
+      />
+      {versionOuverte && (
+        <ModaleNouvelleVersion
+          document={document}
+          ouvert
+          surFermer={() => setVersionOuverte(false)}
+          surSucces={() => {
+            setVersionOuverte(false)
+            recharger()
+            toast.info('Version envoyée — consultez son statut dans Mes documents.')
+          }}
+        />
+      )}
 
       <Modale ouvert={signalementOuvert} surFermer={() => setSignalementOuvert(false)} titre="Signaler ce document" taille="sm">
         <Champ label="Motif du signalement" obligatoire aide="L’administration recevra votre signalement.">

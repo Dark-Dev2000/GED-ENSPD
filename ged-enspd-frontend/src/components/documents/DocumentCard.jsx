@@ -1,27 +1,11 @@
-/** Carte d’un document, utilisée par l’explorateur, la recherche, « Pour vous » et l’archive. */
+/** Carte d’un document, utilisée par l’explorateur, la recherche, « Pour vous » et l’archive.
+ * Le document est présenté par une page de couverture (miniature), pas par une icône. */
 
 import { Link } from 'react-router-dom'
-import { FileText, Eye, Lock, Layers, MessageCircle } from 'lucide-react'
+import { Eye, Layers, MessageCircle } from 'lucide-react'
 import { BadgeStatut, BadgeVisibilite, Carte } from '../common/ui'
+import { CouvertureDocument } from './CouvertureDocument'
 import { formatDate, formatTaille } from '../../utils/formats'
-
-function IcôneType({ typeCode }) {
-  const Icone = {
-    COURS: FileText,
-    FICHE_TD: FileText,
-    ANNALE: FileText,
-    TP: FileText,
-    RAPPORT: FileText,
-    EDT: FileText,
-    RELEVE: Lock,
-    FORMULAIRE: FileText,
-  }[typeCode] || FileText
-  return (
-    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
-      <Icone className="h-5 w-5" aria-hidden="true" />
-    </span>
-  )
-}
 
 export function DocumentCard({ document, surlignage = null }) {
   const segments = (texte) => {
@@ -48,7 +32,7 @@ export function DocumentCard({ document, surlignage = null }) {
     <Link to={`/documents/${document.id}`} className="block">
       <Carte className="flex h-full flex-col gap-3 p-4 transition-shadow duration-150 hover:shadow-survol">
         <div className="flex items-start gap-3">
-          <IcôneType typeCode={document.type?.code} />
+          <CouvertureDocument document={document} className="w-16" />
           <div className="min-w-0 flex-1">
             <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-slate-900">
               {titreSegs.map((s, i) =>

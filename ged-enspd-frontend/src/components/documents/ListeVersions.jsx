@@ -37,10 +37,12 @@ export function ListeVersions({ document, versions, peutRestaurer, surRestaure }
         toast.erreur('Fichier indisponible pour cette version.')
         return
       }
-      const lien = document.createElement('a')
+      // NB : le prop `document` masque le DOM global — on passe par window.document
+      const docDom = window.document
+      const lien = docDom.createElement('a')
       lien.href = reponse.texte ? URL.createObjectURL(new Blob([reponse.texte], { type: 'text/plain;charset=utf-8' })) : reponse.dataUrl
       lien.download = reponse.nom
-      document.body.appendChild(lien)
+      docDom.body.appendChild(lien)
       lien.click()
       lien.remove()
     } catch (e) {

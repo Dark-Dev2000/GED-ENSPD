@@ -126,12 +126,14 @@ suppression (document/compte) décidées par l'admin avec motif ; journal des ac
 
 - **Publics** : Accueil (vitrine animée), Connexion, Inscription étudiant, Mot de passe oublié.
 - **Communs connectés** : Explorateur (drill + « Pour vous » + chargement progressif),
-  Recherche (surlignage, filtres, tri), Détail d'un document (visionneuse PDF/image/texte,
-  versions avec restauration et téléchargement par version, commentaires, signalement),
+  Recherche (surlignage, filtres, tri), Détail d'un document (visionneuse PDF/image/texte
+  avec **plein écran**, versions avec restauration et téléchargement par version,
+  commentaires, signalement, **édition des métadonnées et nouvelle version par l'auteur**),
   Dépôt (import / création directe / **scan caméra mobile natif**, indexation guidée),
   Mes documents (motif de rejet, correction, nouvelle version, métadonnées),
   Notifications et annonces (2 onglets), Archive, Profil (mot de passe, suppression de
-  compte).
+  compte). Les documents sont présentés par une **page de couverture** (miniature papier
+  avec bandeau du type, titre, auteur, promotion et année) plutôt que par une icône.
 - **Modérateur** : Bannette de validation (3 onglets + décision avec motif obligatoire au
   rejet + suggestion de suppression), Utilisateurs du périmètre (avertir / suspendre /
   réactiver / suggérer, historique), Annonces.
@@ -170,8 +172,9 @@ ged-enspd/
 │       │                  routes-admin.js, helpers.js (droits, sérialiseurs), seed.js,
 │       │                  db.js (localStorage), jetons.js, adapter.js
 │       ├── components/    common/ (ui.jsx, Modal.jsx) · layout/ (AppShell, NavConfig)
-│       │                  documents/ (DocumentCard, Visionneuse, ListeVersions,
-│       │                  Commentaires, FormulaireDepot)
+│       │                  documents/ (DocumentCard, CouvertureDocument, Visionneuse,
+│       │                  ListeVersions, Commentaires, FormulaireDepot,
+│       │                  ModaleEditionDocument)
 │       ├── context/      AuthContext.jsx · ToastContext.jsx · ThemeContext.jsx · LangueContext.jsx
 │       ├── hooks/         useApi.js · useDebounce.js
 │       ├── i18n/          dictionnaires.js (FR/EN)
@@ -181,7 +184,7 @@ ged-enspd/
 │       ├── test/          setup.js · helpers.js
 │       ├── utils/         formats.js · roles.js
 │       ├── App.jsx · main.jsx
-│       └── (*.test.js/jsx : 45 tests Vitest)
+│       └── (*.test.js/jsx : 49 tests Vitest)
 ├── documentation/         ce rapport, architecture, contrat API
 └── (phase suivante) backend/ · database/ · déploiement
 ```
@@ -227,7 +230,7 @@ annonces/notifications (6), administration (15), journal (1).
 ## 10. Plan de développement (rappel des phases)
 
 1. **Phase A — Front-end (livrée)** : design system, serveur simulé conforme au contrat,
-   23 pages, 45 tests, build de production, tests navigateur par rôle + responsive,
+   23 pages, 49 tests, build de production, tests navigateur par rôle + responsive,
    page Paramètres (thème clair/sombre/système, langue FR/EN), accueil animée.
    → **Point d'arrêt : validation par l'auteur avant toute suite.**
 2. **Phase B — Back-end Django** : projet `config/`, apps métier, modèle de données §8,
@@ -240,9 +243,9 @@ annonces/notifications (6), administration (15), journal (1).
 
 ## 11. Plan de tests
 
-- **Unitaires/intégration front (45 tests Vitest, tous au vert)** :
+- **Unitaires/intégration front (49 tests Vitest, tous au vert)** :
   - utilitaires (accents, tailles, surlignage, dates) — 10 tests ;
-  - serveur simulé — 24 tests : connexion (matricule ou e-mail), refus 401/403 (mauvais
+  - serveur simulé — 28 tests : connexion (matricule ou e-mail), refus 401/403 (mauvais
     mot de passe, compte suspendu), inscription (unicités, cohérence filière/promotion),
     visibilité (RESTREINT invisible aux étudiants, visible pour l'admin, 403 au
     téléchargement), recherche insensible aux accents + filtre type, pagination DRF,
@@ -251,6 +254,11 @@ annonces/notifications (6), administration (15), journal (1).
     directe enseignant, interdiction de dépôt pour l'admin, périmètre de modération,
     seuil de suspension (2 avertissements), journal tracé, cycle requête modérateur →
     décision admin → suppression exécutée + notification ;
+    **modification selon le cahier des charges** : édition complète des métadonnées par
+    l'auteur sans changer le statut, 403 pour un non-auteur, cohérence filière/promotion
+    contrôlée à la modification, nouvelle version étudiant → retour EN_ATTENTE (règle D6)
+    contre enseignant → publication directe, extension non autorisée refusée à la
+    nouvelle version ;
   - gardes de routes (redirection sans session, restriction par rôle) — 4 tests ;
   - composants (connexion : comptes de démo, bascule mot de passe, erreur ; explorateur :
     départements, compteurs, filtres) — 5 tests.
@@ -258,8 +266,12 @@ annonces/notifications (6), administration (15), journal (1).
   (connexion → explorateur → détail → recherche → dépôt → mes documents → notifications →
   archive → profil), validation réelle d'un dépôt par le modérateur (document publié),
   acceptation d'une requête par l'admin (exécution + notification), les 8 pages admin,
-  redirections de rôles (admin sans Dépôt), responsive 390×844 (barre inférieure, bouton
-  Scanner, menus). Aucune erreur JavaScript relevée.
+  redirections de rôles (admin sans Dépôt), responsive 390×844 et 360×800 (barre
+  inférieure, bouton Scanner, menus), audit de débordement horizontal à 320/360/390 px
+  sur toutes les pages, couvertures des documents (clair + sombre), édition complète des
+  métadonnées depuis le détail, correction-renvoi d'un document rejeté (retour en
+  bannette), plein écran de la visionneuse (API Fullscreen), anti-zoom des champs de
+  saisie sur mobile (16 px). Aucune erreur JavaScript relevée.
 - **Phase C (à venir)** : mêmes scénarios contre l'API Django + tests de charge léger sur
   la recherche, tests de sécurité (tentatives d'accès hors droits, CSRF, uploads
   malveillants — vérification MIME réelle côté serveur).

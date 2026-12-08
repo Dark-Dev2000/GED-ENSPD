@@ -11,9 +11,10 @@ import { useApi } from '../../hooks/useApi'
 import { useToast } from '../../context/ToastContext'
 import {
   Bouton, Carte, EnTetePage, Onglets, BadgeStatut, BadgeVisibilite, EtatVide, Chargement, EtatErreur,
-  Champ, ZoneTexte, Avatar,
+  Champ, ZoneTexte,
 } from '../../components/common/ui'
 import { Modale } from '../../components/common/Modal'
+import { CouvertureDocument } from '../../components/documents/CouvertureDocument'
 import { extraireErreur } from '../../api/client'
 import { dateRelative } from '../../utils/formats'
 
@@ -132,7 +133,9 @@ export default function ModerationDocuments() {
             <Carte key={d.id} className="p-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex min-w-0 gap-3">
-                  <Avatar initiales={(d.auteur?.nomComplet || '?').split(' ').map((m) => m.charAt(0)).join('').slice(0, 2).toUpperCase()} className="h-10 w-10" />
+                  <Link to={`/documents/${d.id}`} className="shrink-0" aria-label={`Ouvrir ${d.titre}`}>
+                    <CouvertureDocument document={d} compacte className="w-12" />
+                  </Link>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <Link to={`/documents/${d.id}`} className="text-sm font-semibold text-slate-900 hover:text-brand-700 hover:underline underline-offset-4">

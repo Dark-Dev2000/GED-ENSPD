@@ -46,7 +46,7 @@ persistance locale (localStorage).
 | `npm run dev` | Serveur de développement (port 3000, rechargement à chaud). |
 | `npm run build` | Build de production dans `dist/`. |
 | `npm run preview` | Sert le build de production (port 3000). |
-| `npm test` | 45 tests Vitest (utilitaires, serveur simulé, gardes de routes, composants, thème et langue). |
+| `npm test` | 49 tests Vitest (utilitaires, serveur simulé, gardes de routes, composants, thème et langue). |
 | `npm run test:watch` | Tests en mode surveillance. |
 
 ## 2. Comptes de démonstration

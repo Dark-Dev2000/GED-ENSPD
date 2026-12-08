@@ -327,6 +327,123 @@ describe('requêtes des modérateurs', () => {
   })
 })
 
+describe('modification des documents (règles du cahier des charges)', () => {
+  /** Dépôt d'essai par l'étudiante Nadège (GL, ING3), création directe. */
+  async function deposerEssai() {
+    const types = await apiReferentiels.typesDocuments()
+    const ficheTd = types.results.find((t) => t.code === 'FICHE_TD')
+    const promotions = await apiReferentiels.promotions(1)
+    const promo = promotions.results.find((p) => p.code === PROMOTION_GL_ING3)
+    const donnees = new FormData()
+    donnees.append('contenuTexte', 'Contenu de test pour la modification.')
+    donnees.append('titre', 'Fiche à modifier')
+    donnees.append('description', 'Description de test.')
+    donnees.append('typeId', ficheTd.id)
+    donnees.append('filiereId', 1)
+    donnees.append('promotionId', promo.id)
+    donnees.append('anneeAcademique', '2026-2027')
+    donnees.append('visibilite', 'PUBLIC')
+    return apiDocuments.deposer(donnees)
+  }
+
+  it("l'auteur modifie toutes les métadonnées sans changer le statut", async () => {
+    await connexionDemo('ENSPD-2023-0154')
+    const document = await deposerEssai()
+    expect(document.statut).toBe('EN_ATTENTE')
+
+    const types = await apiReferentiels.typesDocuments()
+    const cours = types.results.find((t) => t.code === 'COURS')
+    const modules = await apiReferentiels.modules(1)
+    const moduleCible = modules.results[0]
+    const maj = await apiDocuments.majMetadonnees(document.id, {
+      titre: 'Polycopié retitré — Bases de données',
+      description: 'Description enrichie pour la recherche plein texte.',
+      typeId: cours.id,
+      filiereId: 1,
+      promotionId: document.promotion.id,
+      moduleId: moduleCible.id,
+      anneeAcademique: '2025-2026',
+      visibilite: 'FILIERE',
+    })
+    expect(maj.titre).toBe('Polycopié retitré — Bases de données')
+    expect(maj.type.code).toBe('COURS')
+    expect(maj.module.id).toBe(moduleCible.id)
+    expect(maj.anneeAcademique).toBe('2025-2026')
+    expect(maj.visibilite).toBe('FILIERE')
+    // règle : la modification des métadonnées ne fait pas repasser en validation
+    expect(maj.statut).toBe('EN_ATTENTE')
+  })
+
+  it("refuse la modification par un autre étudiant (403) et une promotion hors filière (400)", async () => {
+    await connexionDemo('ENSPD-2023-0154')
+    const document = await deposerEssai()
+
+    // Franklin (autre étudiant) n'a aucun droit sur ce document
+    deconnecter()
+    await connexionDemo('ENSPD-2023-0155', MDP_DEMO, false)
+    await expect(apiDocuments.majMetadonnees(document.id, { titre: 'Piraté' })).rejects.toMatchObject({
+      response: { status: 403 },
+    })
+
+    // cohérence filière/promotion contrôlée à la modification aussi
+    deconnecter()
+    await connexionDemo('ENSPD-2023-0154', MDP_DEMO, false)
+    const promotionsGci = await apiReferentiels.promotions(12) // Génie Civil
+    await expect(
+      apiDocuments.majMetadonnees(document.id, { filiereId: 1, promotionId: promotionsGci.results[0].id })
+    ).rejects.toMatchObject({ response: { status: 400, data: { promotionId: expect.any(Array) } } })
+  })
+
+  it("une nouvelle version d'étudiant remet le document en validation, celle de l'enseignant publie directement", async () => {
+    // Étudiante : le document validé repasse EN_ATTENTE après une nouvelle version
+    await connexionDemo('ENSPD-2023-0154')
+    const document = await deposerEssai()
+    deconnecter()
+    await connexionDemo('MOD-0017', MDP_DEMO, false)
+    await apiModeration.decision(document.id, { decision: 'VALIDE' })
+    deconnecter()
+    await connexionDemo('ENSPD-2023-0154', MDP_DEMO, false)
+    const donnees = new FormData()
+    donnees.append('contenuTexte', 'Version corrigée après relecture.')
+    donnees.append('commentaire', 'Correction du chapitre 2')
+    const apresVersion = await apiDocuments.ajouterVersion(document.id, donnees)
+    expect(apresVersion.nbVersions).toBe(2)
+    expect(apresVersion.statut).toBe('EN_ATTENTE')
+
+    // Enseignant : la nouvelle version est publiée sans modération
+    deconnecter()
+    await connexionDemo('ENS-0042', MDP_DEMO, false)
+    const types = await apiReferentiels.typesDocuments()
+    const cours = types.results.find((t) => t.code === 'COURS')
+    const donneesEns = new FormData()
+    donneesEns.append('contenuTexte', 'Support enseignant versionné.')
+    donneesEns.append('titre', 'Support enseignant — versions')
+    donneesEns.append('description', 'Test des versions enseignant.')
+    donneesEns.append('typeId', cours.id)
+    donneesEns.append('filiereId', 1)
+    donneesEns.append('anneeAcademique', '2026-2027')
+    donneesEns.append('visibilite', 'PUBLIC')
+    const docEns = await apiDocuments.deposer(donneesEns)
+    const donneesV2 = new FormData()
+    donneesV2.append('contenuTexte', 'Support enseignant mis à jour.')
+    donneesV2.append('commentaire', 'Ajout du chapitre 5')
+    const apresV2 = await apiDocuments.ajouterVersion(docEns.id, donneesV2)
+    expect(apresV2.statut).toBe('VALIDE')
+    expect(apresV2.nbVersions).toBe(2)
+  })
+
+  it("refuse une nouvelle version dont l'extension ne correspond pas au type", async () => {
+    await connexionDemo('ENSPD-2023-0154')
+    const document = await deposerEssai()
+    const donnees = new FormData()
+    donnees.append('fichier', new File(['x'], 'faux.txt', { type: 'text/plain' }))
+    donnees.append('commentaire', 'Mauvaise extension')
+    await expect(apiDocuments.ajouterVersion(document.id, donnees)).rejects.toMatchObject({
+      response: { status: 400, data: { fichier: expect.any(Array) } },
+    })
+  })
+})
+
 describe('erreurs uniformes', () => {
   it('extrait les messages des erreurs Django REST Framework', async () => {
     try {

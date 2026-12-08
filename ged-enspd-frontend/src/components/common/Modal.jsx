@@ -32,7 +32,7 @@ export function Modale({ ouvert, surFermer, titre, children, taille = 'md' }) {
         <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-slate-300 sm:hidden" aria-hidden="true" />
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
           <h2 className="text-base font-semibold text-slate-900">{titre}</h2>
-          <button type="button" onClick={surFermer} className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600" aria-label="Fermer la fenêtre">
+          <button type="button" onClick={surFermer} className="-m-1 rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600" aria-label="Fermer la fenêtre">
             <X className="h-5 w-5" />
           </button>
         </div>
