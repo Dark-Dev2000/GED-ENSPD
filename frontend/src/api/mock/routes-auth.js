@@ -126,8 +126,9 @@ export default [
   }],
 
   // ============================================================== référentiels
+  // Départements, filières et promotions : publics, comme l'API Django —
+  // la page d'inscription (sans session) charge ses listes déroulantes ici.
   ['GET', /^\/referentiels\/departements\/$/, (db, config) => {
-    utilisateurRequis(db, config)
     const entites = db.departements.map((d) => ({
       ...d,
       chef: d.chefId ? serialiserUtilisateur(db, db.utilisateurs.find((x) => x.id === d.chefId)) : null,
@@ -138,7 +139,6 @@ export default [
   }],
 
   ['GET', /^\/referentiels\/filieres\/$/, (db, config) => {
-    utilisateurRequis(db, config)
     const departement = config.params?.departement
     const liste = departement
       ? db.filieres.filter((f) => (departement === 'TC' ? f.departementId == null : f.departementId === Number(departement)))
@@ -152,7 +152,6 @@ export default [
   }],
 
   ['GET', /^\/referentiels\/promotions\/$/, (db, config) => {
-    utilisateurRequis(db, config)
     const filiere = config.params?.filiere
     const liste = filiere ? db.promotions.filter((p) => p.filiereId === Number(filiere)) : db.promotions
     const entites = liste.map((p) => ({ ...p, nbDocuments: nbDocumentsValides(db, (doc) => doc.promotionId === p.id) }))

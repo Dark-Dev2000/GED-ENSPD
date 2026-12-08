@@ -17,6 +17,7 @@ import { useLangue } from '../../context/LangueContext'
 export default function Inscription() {
   const [filieres, setFilieres] = useState([])
   const [promotions, setPromotions] = useState([])
+  const [erreurReferentiels, setErreurReferentiels] = useState(false)
   const [erreurGenerale, setErreurGenerale] = useState(null)
   const [succes, setSucces] = useState(false)
   const navigate = useNavigate()
@@ -52,16 +53,29 @@ export default function Inscription() {
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(schema) })
 
+  const filiereId = watch('filiereId')
+
+  // Les référentiels sont publics côté API ; en cas d'indisponibilité du serveur
+  // (API non démarrée, réseau), l'erreur est affichée avec un bouton Réessayer.
+  const chargerReferentiels = () => {
+    setErreurReferentiels(false)
+    apiReferentiels.filieres().then((r) => setFilieres(r.results)).catch(() => setErreurReferentiels(true))
+    if (filiereId) {
+      apiReferentiels.promotions(filiereId).then((r) => setPromotions(r.results)).catch(() => setErreurReferentiels(true))
+    }
+  }
+
   useEffect(() => {
-    apiReferentiels.filieres().then((r) => setFilieres(r.results)).catch(() => {})
+    chargerReferentiels()
+    // au premier rendu uniquement (rechargement manuel via « Réessayer »)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const filiereId = watch('filiereId')
   useEffect(() => {
     setPromotions([])
     setValue('promotionId', '')
     if (!filiereId) return undefined
-    apiReferentiels.promotions(filiereId).then((r) => setPromotions(r.results)).catch(() => {})
+    apiReferentiels.promotions(filiereId).then((r) => setPromotions(r.results)).catch(() => setErreurReferentiels(true))
     return undefined
   }, [filiereId, setValue])
 
@@ -127,6 +141,18 @@ export default function Inscription() {
             {erreurGenerale && (
               <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800" role="alert">
                 {erreurGenerale}
+              </div>
+            )}
+            {erreurReferentiels && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900" role="alert">
+                <span>{t('inscription.erreurReferentiels')}</span>
+                <button
+                  type="button"
+                  onClick={chargerReferentiels}
+                  className="font-semibold text-amber-900 underline underline-offset-2 hover:text-amber-700"
+                >
+                  {t('inscription.reessayer')}
+                </button>
               </div>
             )}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

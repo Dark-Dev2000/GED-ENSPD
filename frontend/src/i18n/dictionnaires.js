@@ -177,6 +177,8 @@ export const FR = {
     mdpAide: '8 caractères minimum.',
     confirmationLabel: 'Confirmation du mot de passe',
     bouton: 'Créer mon compte',
+    erreurReferentiels: 'Impossible de charger les filières et promotions. Vérifiez que le serveur est accessible, puis réessayez.',
+    reessayer: 'Réessayer',
     succesTitre: 'Compte créé avec succès',
     succesTexte:
       'Votre compte étudiant est actif. Connectez-vous avec votre matricule ou votre e-mail pour accéder à l’explorateur des documents.',
@@ -451,6 +453,8 @@ export const EN = {
     mdpAide: '8 characters minimum.',
     confirmationLabel: 'Confirm password',
     bouton: 'Create my account',
+    erreurReferentiels: 'Unable to load programs and class years. Check that the server is reachable, then try again.',
+    reessayer: 'Retry',
     succesTitre: 'Account successfully created',
     succesTexte:
       'Your student account is active. Log in with your student ID or e-mail to access the document explorer.',

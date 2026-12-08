@@ -68,6 +68,20 @@ describe('authentification', () => {
   })
 })
 
+describe('référentiels publics (page d\u2019inscription)', () => {
+  it('liste filières et promotions sans session', async () => {
+    const filieres = await apiReferentiels.filieres()
+    expect(filieres.count).toBeGreaterThan(0)
+    const promotions = await apiReferentiels.promotions(filieres.results[0].id)
+    expect(promotions.results.length).toBeGreaterThan(0)
+  })
+
+  it('garde modules et types de documents réservés aux sessions', async () => {
+    await expect(apiReferentiels.modules(1)).rejects.toMatchObject({ response: { status: 401 } })
+    await expect(apiReferentiels.typesDocuments()).rejects.toMatchObject({ response: { status: 401 } })
+  })
+})
+
 describe('visibilité et droits d\u2019accès', () => {
   it('un étudiant ne voit pas les documents RESTREINT ni les autres départements', async () => {
     await connexionDemo('ENSPD-2023-0154')

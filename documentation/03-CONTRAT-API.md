@@ -29,14 +29,16 @@ la recherche `q` est insensible aux accents et à la casse.
 
 ## 2. Référentiels
 
-| Méthode et route | Description |
-|---|---|
-| `GET /referentiels/departements/` | `results: [{id, code, nom, chef, nbFilieres, nbDocuments}]` |
-| `GET /referentiels/filieres/?departement=` | `departement` = id ou `TC` (tronc commun) |
-| `GET /referentiels/promotions/?filiere=` | promotions avec `nbDocuments` |
-| `GET /referentiels/modules/?filiere=` | modules avec `nbDocuments` |
-| `GET /referentiels/types-documents/` | types + `extensions: ["pdf", …]` + `visibiliteDefaut` + `nbDocuments` |
-| `GET /explorateur/compteurs/?departement=&filiere=&promotion=` | retourne `{niveau: departements|filieres|promotions|modules, entites: [{id, code, nom, nbDocuments}]}` selon le niveau de drill |
+Routes **publiques** (sans session) : `departements`, `filieres`, `promotions` — la page d'inscription publique charge ses listes déroulantes ici. `modules` et `types-documents` restent réservés aux comptes connectés.
+
+| Méthode et route | Accès | Description |
+|---|---|---|
+| `GET /referentiels/departements/` | public | `results: [{id, code, nom, chef, nbFilieres, nbDocuments}]` |
+| `GET /referentiels/filieres/?departement=` | public | `departement` = id ou `TC` (tronc commun) |
+| `GET /referentiels/promotions/?filiere=` | public | promotions avec `nbDocuments` |
+| `GET /referentiels/modules/?filiere=` | connecté | modules avec `nbDocuments` |
+| `GET /referentiels/types-documents/` | connecté | types + `extensions: ["pdf", …]` + `visibiliteDefaut` + `nbDocuments` |
+| `GET /explorateur/compteurs/?departement=&filiere=&promotion=` | connecté | retourne `{niveau: departements|filieres|promotions|modules, entites: [{id, code, nom, nbDocuments}]}` selon le niveau de drill |
 
 ## 3. Documents
 

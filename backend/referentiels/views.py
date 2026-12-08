@@ -1,5 +1,11 @@
-"""Référentiels en lecture + navigation à niveaux de l'explorateur."""
-from rest_framework.decorators import api_view
+"""Référentiels en lecture + navigation à niveaux de l'explorateur.
+
+Les listes de structure (départements, filières, promotions) sont lisibles
+SANS session : la page d'inscription publique en dépend pour ses listes
+déroulantes. Modules et types de documents restent réservés aux comptes
+connectés (utilisés uniquement dans les pages protégées)."""
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from documents.models import Document
@@ -36,6 +42,7 @@ def _compteurs_documents():
 
 
 @api_view(['GET'])
+@permission_classes([AllowAny])
 def departements(request):
     compteurs = _compteurs_documents()['departements']
     entites = []
@@ -56,6 +63,7 @@ def serialiser_utilisateur_court(u):
 
 
 @api_view(['GET'])
+@permission_classes([AllowAny])
 def filieres(request):
     departement = request.query_params.get('departement')
     qs = Filiere.objects.all()
@@ -71,6 +79,7 @@ def filieres(request):
 
 
 @api_view(['GET'])
+@permission_classes([AllowAny])
 def promotions(request):
     filiere = request.query_params.get('filiere')
     qs = Promotion.objects.all()
