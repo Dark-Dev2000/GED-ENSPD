@@ -1,4 +1,0 @@
-# Render / Railway : migrations + collecte des fichiers statiques à chaque déploiement,
-# puis serveur de production Gunicorn (jamais runserver en production).
-release: python manage.py migrate --noinput && python manage.py collectstatic --noinput
-web: gunicorn config.wsgi:application --log-file - --workers 2 --timeout 60

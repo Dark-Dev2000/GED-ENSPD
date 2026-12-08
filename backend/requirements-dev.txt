@@ -1,4 +1,0 @@
-# Dépendances de développement et de test (production : requirements.txt suffit).
--r requirements.txt
-pytest>=8.0
-pytest-django>=4.8

@@ -5,7 +5,7 @@
  */
 
 import { Loader2 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { forwardRef, useEffect, useRef, useState } from 'react'
 import { LIBELLES_STATUT } from '../../utils/formats'
 import { useLangue } from '../../context/LangueContext'
 
@@ -150,30 +150,35 @@ const CLASSE_SAISIE =
   // téléphone. Au-delà de sm, retour à la densité desktop.
   'w-full rounded-lg border bg-white px-3 py-2 text-base text-slate-800 placeholder:text-slate-400 transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 disabled:bg-slate-50 disabled:text-slate-400 sm:text-sm'
 
-export function Entree({ erreur = false, className = '', ...props }) {
-  return <input className={`${CLASSE_SAISIE} ${erreur ? 'border-red-300 focus:ring-red-500/30' : 'border-slate-300'} ${className}`} {...props} />
-}
+// NB : ces composants de saisie acceptent une ref (React.forwardRef) —
+// react-hook-form `register()` attache une ref à l'élément DOM sous-jacent ;
+// sans cela, les champs ne sont jamais enregistrés et le formulaire est cassé
+// (valeurs toujours `undefined`, promotion jamais activée).
 
-export function ZoneTexte({ erreur = false, className = '', ...props }) {
-  return <textarea className={`${CLASSE_SAISIE} min-h-[6rem] resize-y ${erreur ? 'border-red-300' : 'border-slate-300'} ${className}`} {...props} />
-}
+export const Entree = forwardRef(function Entree({ erreur = false, className = '', ...props }, ref) {
+  return <input ref={ref} className={`${CLASSE_SAISIE} ${erreur ? 'border-red-300 focus:ring-red-500/30' : 'border-slate-300'} ${className}`} {...props} />
+})
 
-export function Liste({ erreur = false, className = '', children, ...props }) {
+export const ZoneTexte = forwardRef(function ZoneTexte({ erreur = false, className = '', ...props }, ref) {
+  return <textarea ref={ref} className={`${CLASSE_SAISIE} min-h-[6rem] resize-y ${erreur ? 'border-red-300' : 'border-slate-300'} ${className}`} {...props} />
+})
+
+export const Liste = forwardRef(function Liste({ erreur = false, className = '', children, ...props }, ref) {
   return (
-    <select className={`${CLASSE_SAISIE} ${erreur ? 'border-red-300' : 'border-slate-300'} ${className}`} {...props}>
+    <select ref={ref} className={`${CLASSE_SAISIE} ${erreur ? 'border-red-300' : 'border-slate-300'} ${className}`} {...props}>
       {children}
     </select>
   )
-}
+})
 
-export function CaseACocher({ label, className = '', ...props }) {
+export const CaseACocher = forwardRef(function CaseACocher({ label, className = '', ...props }, ref) {
   return (
     <label className={`inline-flex cursor-pointer items-center gap-2 text-sm text-slate-700 ${className}`}>
-      <input type="checkbox" className="h-4 w-4 rounded border-slate-300 text-brand-700 focus:ring-brand-500/30" {...props} />
+      <input ref={ref} type="checkbox" className="h-4 w-4 rounded border-slate-300 text-brand-700 focus:ring-brand-500/30" {...props} />
       {label}
     </label>
   )
-}
+})
 
 // ------------------------------------------------------------------ onglets
 

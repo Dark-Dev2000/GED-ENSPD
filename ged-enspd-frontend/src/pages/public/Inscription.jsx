@@ -11,7 +11,6 @@ import { Bouton, Champ, Entree, Liste, Carte } from '../../components/common/ui'
 import { apiAuth } from '../../api/auth'
 import { apiReferentiels } from '../../api/referentiels'
 import { extraireErreur } from '../../api/client'
-import { useToast } from '../../context/ToastContext'
 import { useLangue } from '../../context/LangueContext'
 
 export default function Inscription() {
@@ -21,7 +20,6 @@ export default function Inscription() {
   const [erreurGenerale, setErreurGenerale] = useState(null)
   const [succes, setSucces] = useState(false)
   const navigate = useNavigate()
-  const toast = useToast()
   const { t } = useLangue()
 
   // Le schéma de validation est reconstruit avec les libellés de la langue active.
@@ -50,6 +48,7 @@ export default function Inscription() {
     handleSubmit,
     watch,
     setValue,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(schema) })
 
@@ -95,8 +94,10 @@ export default function Inscription() {
     } catch (e) {
       const erreur = extraireErreur(e)
       setErreurGenerale(erreur.general)
-      ;['matricule', 'email', 'filiereId', 'promotionId', 'motDePasse'].forEach((champ) => {
-        if (erreur[champ]) toast.erreur(erreur[champ], champ === 'matricule' ? 'Matricule' : 'Champ invalide')
+      // Les erreurs métier (matricule/e-mail déjà utilisés, filière/promotion
+      // inconnue…) s'affichent en ligne, sous le champ concerné.
+      ;['prenom', 'nom', 'matricule', 'email', 'filiereId', 'promotionId', 'motDePasse'].forEach((champ) => {
+        if (erreur[champ]) setError(champ, { type: 'serveur', message: erreur[champ] })
       })
     }
   }
