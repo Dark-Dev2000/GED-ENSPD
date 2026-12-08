@@ -1,0 +1,24 @@
+# --- Python (back-end) ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+backend/staticfiles/
+backend/media/
+
+# --- Node (front-end) ---
+node_modules/
+frontend/dist/
+coverage/
+
+# --- Environnement : le vrai .env n'est jamais versionné ---
+.env
+.env.*
+!.env.example
+
+# --- Divers ---
+.DS_Store
+*.log
+.idea/
+.vscode/
