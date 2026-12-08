@@ -1,16 +1,19 @@
 /** Tests de composants : page de connexion et explorateur avec le serveur simulé. */
 
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { FournisseurAuth } from '../context/AuthContext'
 import { FournisseurToast } from '../context/ToastContext'
+import { FournisseurTheme } from '../context/ThemeContext'
+import { FournisseurLangue } from '../context/LangueContext'
 import { reinitialiserDb } from '../api/mock/db'
 import { connexionDemo } from '../test/helpers'
 import { effacerAuth as deconnecter } from '../api/authStorage'
 import Connexion from '../pages/public/Connexion'
 import Explorateur from '../pages/etudiant/Explorateur'
+import Parametres from '../pages/etudiant/Parametres'
 
 function rendre(element, initialEntry = '/') {
   return render(
@@ -90,5 +93,60 @@ describe('page Explorateur', () => {
       },
       { timeout: 5000 }
     )
+  })
+})
+
+describe('page Paramètres', () => {
+  let langueInitiale
+  let themeInitial
+
+  beforeEach(() => {
+    langueInitiale = localStorage.getItem('ged_langue')
+    themeInitial = localStorage.getItem('ged_theme')
+    localStorage.removeItem('ged_langue')
+    localStorage.removeItem('ged_theme')
+  })
+
+  afterEach(() => {
+    if (langueInitiale == null) localStorage.removeItem('ged_langue')
+    else localStorage.setItem('ged_langue', langueInitiale)
+    if (themeInitial == null) localStorage.removeItem('ged_theme')
+    else localStorage.setItem('ged_theme', themeInitial)
+    document.documentElement.classList.remove('dark')
+  })
+
+  it('applique réellement le thème sombre puis revient au thème clair', async () => {
+    await connexionDemo('ENSPD-2023-0154')
+    rendre(
+      <FournisseurTheme>
+        <FournisseurLangue>
+          <Parametres />
+        </FournisseurLangue>
+      </FournisseurTheme>
+    )
+    expect(screen.getByText('Apparence')).toBeInTheDocument()
+    expect(screen.getByText('Langue')).toBeInTheDocument()
+    // le choix « Sombre » pose la classe dark sur <html>
+    await userEvent.click(screen.getByRole('radio', { name: /Sombre/ }))
+    expect(document.documentElement.classList.contains('dark')).toBe(true)
+    expect(localStorage.getItem('ged_theme')).toBe('sombre')
+    // retour au thème clair
+    await userEvent.click(screen.getByRole('radio', { name: /Clair/ }))
+    expect(document.documentElement.classList.contains('dark')).toBe(false)
+  })
+
+  it('bascule la langue de l\u2019interface vers l\u2019anglais', async () => {
+    await connexionDemo('ENSPD-2023-0154')
+    rendre(
+      <FournisseurTheme>
+        <FournisseurLangue>
+          <Parametres />
+        </FournisseurLangue>
+      </FournisseurTheme>
+    )
+    await userEvent.click(screen.getByRole('radio', { name: /English/ }))
+    expect(await screen.findByText('Appearance')).toBeInTheDocument()
+    expect(localStorage.getItem('ged_langue')).toBe('en')
+    expect(document.documentElement.lang).toBe('en')
   })
 })

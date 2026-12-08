@@ -7,6 +7,7 @@
 import { Loader2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { LIBELLES_STATUT } from '../../utils/formats'
+import { useLangue } from '../../context/LangueContext'
 
 // ------------------------------------------------------------------ boutons
 
@@ -220,11 +221,13 @@ export function Puce({ actif = false, onClick, children, className = '' }) {
 
 // ------------------------------------------------------------- états divers
 
-export function Chargement({ className = 'h-64', texte = 'Chargement…' }) {
+export function Chargement({ className = 'h-64', texte }) {
+  const { t } = useLangue()
+  const libelle = texte || t('commun.chargement')
   return (
-    <div className={`flex flex-col items-center justify-center gap-3 ${className}`} role="status" aria-label={texte}>
+    <div className={`flex flex-col items-center justify-center gap-3 ${className}`} role="status" aria-label={libelle}>
       <Loader2 className="h-7 w-7 animate-spin text-brand-700" />
-      <p className="text-sm text-slate-500">{texte}</p>
+      <p className="text-sm text-slate-500">{libelle}</p>
     </div>
   )
 }
@@ -340,19 +343,22 @@ export function ElementMenu({ className = '', children, ...props }) {
 // ------------------------------------------------------------------ tableaux
 
 export function Tableau({ entetes, children, className = '' }) {
+  // Sous 1024 px le tableau devient une liste de cartes empilées : chaque
+  // cellule porte un intitulé via l'attribut data-label (voir index.css —
+  // bloc « TABLEAUX SUR MOBILE »). Au-dessus, tableau classique.
   return (
-    <div className={`overflow-x-auto defilement-discret rounded-xl border border-slate-200 bg-white shadow-carte ${className}`}>
-      <table className="w-full min-w-full text-left text-sm">
+    <div className={`rounded-xl defilement-discret lg:border lg:border-slate-200 lg:bg-white lg:shadow-carte lg:overflow-x-auto ${className}`}>
+      <table className="tableau-reactif w-full min-w-full text-left text-sm">
         <thead>
           <tr className="border-b border-slate-200 bg-slate-50">
             {entetes.map((e) => (
-              <th key={e} className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th key={e} scope="col" className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
                 {e}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">{children}</tbody>
+        <tbody className="lg:divide-y lg:divide-slate-100">{children}</tbody>
       </table>
     </div>
   )

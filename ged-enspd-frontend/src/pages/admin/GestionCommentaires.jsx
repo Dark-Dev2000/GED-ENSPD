@@ -109,23 +109,23 @@ export default function GestionCommentaires() {
                     {c.documentTitre}
                   </Link>
                 </td>
-                <td className="px-4 py-3 text-[13px] text-slate-600">{c.auteur?.nomComplet || '—'}</td>
-                <td className="max-w-xs px-4 py-3">
+                <td data-label="Auteur" className="px-4 py-3 text-[13px] text-slate-600">{c.auteur?.nomComplet || '—'}</td>
+                <td data-label="Contenu" className="max-w-xs px-4 py-3">
                   <p className={`text-[13px] leading-relaxed ${c.statutModeration === 'REJETE' ? 'italic text-slate-400' : 'text-slate-600'}`}>
                     {c.contenu.length > 120 ? `${c.contenu.slice(0, 120)}…` : c.contenu}
                   </p>
                 </td>
-                <td className="px-4 py-3">
+                <td data-label="Statut" className="px-4 py-3">
                   <Badge variante={badge.variante}>{badge.libelle}</Badge>
                 </td>
-                <td className="px-4 py-3 text-[13px]">
+                <td data-label="Signalements" className="px-4 py-3 text-[13px]">
                   {c.nbSignalements > 0 ? (
                     <span className="font-semibold text-red-700">{c.nbSignalements}</span>
                   ) : (
                     <span className="text-slate-400">0</span>
                   )}
                 </td>
-                <td className="px-4 py-3">
+                <td data-label="Actions" className="px-4 py-3">
                   <div className="flex flex-wrap gap-1.5">
                     {c.statutModeration === 'VALIDE' ? (
                       <Bouton variante="secondaire" taille="sm" onClick={() => agir('masquer', c.id, 'Commentaire masqué.')}>
@@ -164,7 +164,7 @@ export default function GestionCommentaires() {
 
 function CarteSignalement({ signalement, surTraiter }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50/50 p-4">
+    <div className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50/50 p-4 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variante="danger">{signalement.cibleType === 'DOCUMENT' ? 'Document' : 'Commentaire'}</Badge>
@@ -177,7 +177,7 @@ function CarteSignalement({ signalement, surTraiter }) {
           Contenu signalé : « {signalement.cibleLabel} »
         </p>
       </div>
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:shrink-0">
         {signalement.cibleType === 'COMMENTAIRE' ? (
           <>
             <Bouton taille="sm" onClick={() => surTraiter(signalement, 'MASQUER_COMMENTAIRE')}>

@@ -174,7 +174,7 @@ export default function Recherche() {
 
       {/* Panneau de filtres */}
       <div className={`${panneauOuvert ? 'block' : 'hidden'} mb-4 rounded-xl border border-slate-200 bg-white p-4 shadow-carte lg:block`}>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Champ label="Type de document">
             <Liste value={type} onChange={(e) => majParametre('type', e.target.value)} aria-label="Filtre par type">
               <option value="">Tous les types</option>
@@ -242,7 +242,7 @@ export default function Recherche() {
       </p>
 
       {chargementListe ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3].map((i) => <Squelette key={i} className="h-44" />)}
         </div>
       ) : erreurListe ? (
@@ -260,7 +260,7 @@ export default function Recherche() {
         />
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {documents.map((d) => <DocumentCard key={d.id} document={d} surlignage={q} />)}
           </div>
           {page < Math.ceil(total / TAILLE_PAGE) && (

@@ -1,6 +1,8 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
+  // Le mode sombre est piloté par la classe `dark` posée sur <html> par le ThemeContext.
+  darkMode: 'class',
   theme: {
     extend: {
       fontFamily: {

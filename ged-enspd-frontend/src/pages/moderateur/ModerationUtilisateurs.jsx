@@ -112,12 +112,12 @@ export default function ModerationUtilisateurs() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3 font-mono text-[13px] text-slate-600">{u.matricule}</td>
-                  <td className="px-4 py-3 text-[13px] text-slate-600">{u.filiere?.code || 'TC'}</td>
-                  <td className="px-4 py-3">
+                  <td data-label="Matricule" className="px-4 py-3 font-mono text-[13px] text-slate-600">{u.matricule}</td>
+                  <td data-label="Filière" className="px-4 py-3 text-[13px] text-slate-600">{u.filiere?.code || 'TC'}</td>
+                  <td data-label="Statut" className="px-4 py-3">
                     <Badge variante={badge.variante}>{LIBELLES_STATUT_COMPTE[u.statutCompte]}</Badge>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="Avertissements" className="px-4 py-3">
                     <button
                       type="button"
                       onClick={() => setLigneOuverte(ligneOuverte === u.id ? null : u.id)}
@@ -130,7 +130,7 @@ export default function ModerationUtilisateurs() {
                       <ChevronDown className={`h-3.5 w-3.5 text-slate-400 transition-transform ${ligneOuverte === u.id ? 'rotate-180' : ''}`} aria-hidden="true" />
                     </button>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="Actions" className="px-4 py-3">
                     <div className="flex flex-wrap gap-1.5">
                       <Bouton variante="secondaire" taille="sm" onClick={() => setAction({ type: 'AVERTIR', utilisateur: u })}>
                         Avertir

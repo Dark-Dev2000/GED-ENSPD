@@ -5,6 +5,8 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import { FournisseurAuth, useAuth } from './context/AuthContext'
 import { FournisseurToast } from './context/ToastContext'
+import { FournisseurTheme } from './context/ThemeContext'
+import { FournisseurLangue } from './context/LangueContext'
 import { RouteProtegee, RouteRoles } from './routes/RouteProtegee'
 import { AppShell } from './components/layout/AppShell'
 
@@ -17,10 +19,12 @@ import Explorateur from './pages/etudiant/Explorateur'
 import Recherche from './pages/etudiant/Recherche'
 import DetailDocument from './pages/etudiant/DocumentDetail'
 import Depot from './pages/etudiant/Depot'
+import Scanner from './pages/etudiant/Scanner'
 import MesDocuments from './pages/etudiant/MesDocuments'
 import Notifications from './pages/etudiant/Notifications'
 import Archive from './pages/etudiant/Archive'
 import Profil from './pages/etudiant/Profil'
+import Parametres from './pages/etudiant/Parametres'
 
 import ModerationDocuments from './pages/moderateur/ModerationDocuments'
 import ModerationUtilisateurs from './pages/moderateur/ModerationUtilisateurs'
@@ -66,8 +70,10 @@ function PageIntrouvable() {
 export default function App() {
   return (
     <BrowserRouter>
-      <FournisseurAuth>
-        <FournisseurToast>
+      <FournisseurTheme>
+        <FournisseurLangue>
+          <FournisseurAuth>
+            <FournisseurToast>
           <Routes>
             <Route path="/" element={<Racine />} />
             <Route path="/accueil" element={<Accueil />} />
@@ -89,6 +95,14 @@ export default function App() {
                   }
                 />
                 <Route
+                  path="/scanner"
+                  element={
+                    <RouteRoles roles={ROLES_DEPOT}>
+                      <Scanner />
+                    </RouteRoles>
+                  }
+                />
+                <Route
                   path="/mes-documents"
                   element={
                     <RouteRoles roles={ROLES_DEPOT}>
@@ -99,6 +113,7 @@ export default function App() {
                 <Route path="/notifications" element={<Notifications />} />
                 <Route path="/archive" element={<Archive />} />
                 <Route path="/profil" element={<Profil />} />
+                <Route path="/parametres" element={<Parametres />} />
 
                 <Route
                   path="/moderation/documents"
@@ -186,8 +201,10 @@ export default function App() {
 
             <Route path="*" element={<PageIntrouvable />} />
           </Routes>
-        </FournisseurToast>
-      </FournisseurAuth>
+            </FournisseurToast>
+          </FournisseurAuth>
+        </FournisseurLangue>
+      </FournisseurTheme>
     </BrowserRouter>
   )
 }

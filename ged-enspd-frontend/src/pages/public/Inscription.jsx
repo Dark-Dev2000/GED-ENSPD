@@ -1,7 +1,7 @@
 /** Création de compte — réservée aux étudiants. Les rôles enseignant,
- * modérateur et administrateur sont attribués par l’administration. */
+ * modérateur et administrateur sont attribués par l'administration. */
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -12,22 +12,7 @@ import { apiAuth } from '../../api/auth'
 import { apiReferentiels } from '../../api/referentiels'
 import { extraireErreur } from '../../api/client'
 import { useToast } from '../../context/ToastContext'
-
-const schema = z
-  .object({
-    prenom: z.string().min(2, 'Prénom requis.').max(60),
-    nom: z.string().min(2, 'Nom requis.').max(60),
-    matricule: z.string().min(4, 'Matricule requis (ex. : ENSPD-2023-0154).').max(30),
-    email: z.string().email('Adresse e-mail invalide.').max(120),
-    filiereId: z.string().min(1, 'Sélectionnez votre filière.'),
-    promotionId: z.string().min(1, 'Sélectionnez votre promotion.'),
-    motDePasse: z.string().min(8, 'Au moins 8 caractères.').max(100),
-    confirmation: z.string().min(1, 'Confirmez le mot de passe.'),
-  })
-  .refine((v) => v.motDePasse === v.confirmation, {
-    message: 'Les mots de passe ne correspondent pas.',
-    path: ['confirmation'],
-  })
+import { useLangue } from '../../context/LangueContext'
 
 export default function Inscription() {
   const [filieres, setFilieres] = useState([])
@@ -36,6 +21,28 @@ export default function Inscription() {
   const [succes, setSucces] = useState(false)
   const navigate = useNavigate()
   const toast = useToast()
+  const { t } = useLangue()
+
+  // Le schéma de validation est reconstruit avec les libellés de la langue active.
+  const schema = useMemo(
+    () =>
+      z
+        .object({
+          prenom: z.string().min(2, t('inscription.erreurs.prenom')).max(60),
+          nom: z.string().min(2, t('inscription.erreurs.nom')).max(60),
+          matricule: z.string().min(4, t('inscription.erreurs.matricule')).max(30),
+          email: z.string().email(t('inscription.erreurs.email')).max(120),
+          filiereId: z.string().min(1, t('inscription.erreurs.filiere')),
+          promotionId: z.string().min(1, t('inscription.erreurs.promotion')),
+          motDePasse: z.string().min(8, t('inscription.erreurs.mdpCourt')).max(100),
+          confirmation: z.string().min(1, t('inscription.erreurs.confirmation')),
+        })
+        .refine((v) => v.motDePasse === v.confirmation, {
+          message: t('inscription.erreurs.correspondent'),
+          path: ['confirmation'],
+        }),
+    [t]
+  )
 
   const {
     register,
@@ -85,13 +92,10 @@ export default function Inscription() {
       <div className="flex min-h-screen items-center justify-center bg-surface px-4">
         <Carte className="w-full max-w-md p-8 text-center">
           <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" aria-hidden="true" />
-          <h1 className="mt-4 text-xl font-semibold text-slate-900">Compte créé avec succès</h1>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">
-            Votre compte étudiant est actif. Connectez-vous avec votre matricule ou votre e-mail pour accéder à
-            l’explorateur des documents.
-          </p>
+          <h1 className="mt-4 text-xl font-semibold text-slate-900">{t('inscription.succesTitre')}</h1>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">{t('inscription.succesTexte')}</p>
           <div className="mt-6">
-            <Bouton onClick={() => navigate('/connexion')} className="w-full">Aller à la connexion</Bouton>
+            <Bouton onClick={() => navigate('/connexion')} className="w-full">{t('inscription.succesBouton')}</Bouton>
           </div>
         </Carte>
       </div>
@@ -109,18 +113,15 @@ export default function Inscription() {
             <span className="text-sm font-bold tracking-tight text-slate-900">GED ENSPD</span>
           </Link>
           <Link to="/connexion" className="text-sm font-medium text-brand-700 hover:underline underline-offset-4">
-            J’ai déjà un compte
+            {t('inscription.dejaCompte')}
           </Link>
         </div>
       </header>
 
       <main className="flex flex-1 items-start justify-center px-4 py-10">
         <Carte className="w-full max-w-2xl p-6 sm:p-8">
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">Créer un compte étudiant</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            L’inscription est réservée aux étudiants. Les comptes enseignant, modérateur et administrateur sont
-            attribués par l’administration de la plateforme — le rôle ne peut pas être choisi ici.
-          </p>
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900">{t('inscription.titre')}</h1>
+          <p className="mt-1 text-sm text-slate-500">{t('inscription.sousTitre')}</p>
 
           <form onSubmit={handleSubmit(soumettre)} className="mt-6 space-y-4" noValidate>
             {erreurGenerale && (
@@ -128,47 +129,47 @@ export default function Inscription() {
                 {erreurGenerale}
               </div>
             )}
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Champ label="Prénom" obligatoire erreur={errors.prenom?.message} pour="prenom">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Champ label={t('inscription.prenomLabel')} obligatoire erreur={errors.prenom?.message} pour="prenom">
                 <Entree id="prenom" {...register('prenom')} erreur={Boolean(errors.prenom)} autoComplete="given-name" />
               </Champ>
-              <Champ label="Nom" obligatoire erreur={errors.nom?.message} pour="nom">
+              <Champ label={t('inscription.nomLabel')} obligatoire erreur={errors.nom?.message} pour="nom">
                 <Entree id="nom" {...register('nom')} erreur={Boolean(errors.nom)} autoComplete="family-name" />
               </Champ>
-              <Champ label="Matricule" obligatoire erreur={errors.matricule?.message} pour="matricule" aide="Ex. : ENSPD-2023-0154">
+              <Champ label={t('inscription.matriculeLabel')} obligatoire erreur={errors.matricule?.message} pour="matricule" aide={t('inscription.matriculeAide')}>
                 <Entree id="matricule" {...register('matricule')} erreur={Boolean(errors.matricule)} />
               </Champ>
-              <Champ label="Adresse e-mail" obligatoire erreur={errors.email?.message} pour="email" aide="L’e-mail institutionnel (@enspd.cm) est recommandé.">
+              <Champ label={t('inscription.emailLabel')} obligatoire erreur={errors.email?.message} pour="email" aide={t('inscription.emailAide')}>
                 <Entree id="email" type="email" {...register('email')} erreur={Boolean(errors.email)} autoComplete="email" />
               </Champ>
-              <Champ label="Filière" obligatoire erreur={errors.filiereId?.message} pour="filiereId">
+              <Champ label={t('inscription.filiereLabel')} obligatoire erreur={errors.filiereId?.message} pour="filiereId">
                 <Liste id="filiereId" {...register('filiereId')} erreur={Boolean(errors.filiereId)}>
-                  <option value="">Choisir votre filière…</option>
+                  <option value="">{t('inscription.filierePlaceholder')}</option>
                   {filieres.map((f) => (
                     <option key={f.id} value={f.id}>
                       {f.nom}
-                      {f.departementId == null ? ' — tronc commun' : ''}
+                      {f.departementId == null ? t('inscription.troncCommun') : ''}
                     </option>
                   ))}
                 </Liste>
               </Champ>
-              <Champ label="Promotion" obligatoire erreur={errors.promotionId?.message} pour="promotionId">
+              <Champ label={t('inscription.promotionLabel')} obligatoire erreur={errors.promotionId?.message} pour="promotionId">
                 <Liste id="promotionId" {...register('promotionId')} erreur={Boolean(errors.promotionId)} disabled={!filiereId}>
-                  <option value="">{filiereId ? 'Choisir votre promotion…' : 'Choisissez d’abord une filière'}</option>
+                  <option value="">{filiereId ? t('inscription.promotionPlaceholder') : t('inscription.promotionDAbord')}</option>
                   {promotions.map((p) => (
                     <option key={p.id} value={p.id}>{p.code}</option>
                   ))}
                 </Liste>
               </Champ>
-              <Champ label="Mot de passe" obligatoire erreur={errors.motDePasse?.message} pour="motDePasse" aide="8 caractères minimum.">
+              <Champ label={t('inscription.mdpLabel')} obligatoire erreur={errors.motDePasse?.message} pour="motDePasse" aide={t('inscription.mdpAide')}>
                 <Entree id="motDePasse" type="password" {...register('motDePasse')} erreur={Boolean(errors.motDePasse)} autoComplete="new-password" />
               </Champ>
-              <Champ label="Confirmation du mot de passe" obligatoire erreur={errors.confirmation?.message} pour="confirmation">
+              <Champ label={t('inscription.confirmationLabel')} obligatoire erreur={errors.confirmation?.message} pour="confirmation">
                 <Entree id="confirmation" type="password" {...register('confirmation')} erreur={Boolean(errors.confirmation)} autoComplete="new-password" />
               </Champ>
             </div>
             <Bouton type="submit" chargement={isSubmitting} className="w-full sm:w-auto">
-              Créer mon compte
+              {t('inscription.bouton')}
             </Bouton>
           </form>
         </Carte>

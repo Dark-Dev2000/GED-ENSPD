@@ -58,15 +58,44 @@ sans back-end, avec un contrat identique à Django.
 | `/accueil`, `/connexion`, `/inscription`, `/mot-de-passe-oublie` | X | X | X | X | X |
 | `/explorateur`, `/recherche`, `/documents/:id`, `/archive` | – | X | X | X | X |
 | `/depot`, `/mes-documents` | – | X | X (+ciblage) | X | – |
-| `/notifications`, `/profil` | – | X | X | X | X |
+| `/notifications`, `/profil`, `/parametres` | – | X | X | X | X |
 | `/moderation/documents`, `/moderation/utilisateurs` | – | – | – | X | – |
 | `/annonces` | – | – | X | X | X |
 | `/admin/requetes`, `/admin/moderateurs`, `/admin/comptes`, `/admin/documents`, `/admin/commentaires`, `/admin/structure`, `/admin/journal` | – | – | – | – | X |
 
-Navigation : barre latérale (sections dynamiques par rôle) + barre inférieure mobile
-(Accueil, Recherche, Déposer selon rôle, Notifications, Plus → tiroir).
+Navigation : barre latérale (sections dynamiques par rôle, dont une section « Compte »
+avec Profil et Paramètres) + barre inférieure mobile flottante (Accueil, Recherche,
+Déposer selon rôle, Notifications, Plus → tiroir animé).
 
-## 5. Design system (`components/common/ui.jsx`)
+## 5. Préférences client : thème et langue (ThemeContext / LangueContext)
+
+Deux fournisseurs React dédiés, indépendants de la session (préférences d'appareil,
+persistées en `localStorage`, appliquées avant le premier rendu dans `main.jsx`) :
+
+- **ThemeContext** — valeurs `clair | sombre | systeme` ; bascule la classe `dark` sur
+  `<html>`, met à jour `color-scheme`, écoute `prefers-color-scheme` en mode système.
+  Le rendu sombre est centralisé dans `styles/index.css` : chaque classe de couleur
+  utilisée dans l'application (surfaces, textes, bordures, fonds teintés, états
+  interactifs) y est remappée sous le scope `.dark` — les 23 pages héritent du mode
+  sombre sans modification de leur code. Palette sombre bleu-gris froid, cohérente
+  avec la marque ; aucun dégradé, aucun glow.
+- **LangueContext** — valeurs `fr | en` ; dictionnaires imbriqués (`src/i18n/`),
+  fonction `t()` à repli français puis clé. Couverture : accueil publique, connexion,
+  inscription (messages Zod inclus), mot de passe oublié, navigation, profil,
+  paramètres et libellés communs (chargement…). Les pages métier restent en français
+  (version visée), limitation affichée honnêtement dans la page Paramètres.
+- **Page Paramètres** (`/parametres`) — sections Apparence (cartes de thème avec
+  aperçus miniatures fidèles aux deux modes, valeurs arbitraires non remappées),
+  Langue (cartes FR/EN + note de couverture), Sécurité (mot de passe), Session
+  (déconnexion) et suppression du compte (DialogueConfirmation, mot de passe requis).
+- **Accueil publique animée** — `SceneAnimee` : un document cycle réellement par les
+  trois états du workflow (dépôt → en attente → validé et diffusé) avec progression,
+  badge animé et lignes de pied alternées ; cartes flottantes « notification » et
+  « version » (animation CSS `flottement`) ; `Reveler` (IntersectionObserver + filet
+  de sécurité à 6 s : aucune zone ne peut rester masquée) ; `CompteurAnime` (format
+  fr-FR / en-US selon la langue). Le tout désactivé par `prefers-reduced-motion`.
+
+## 6. Design system (`components/common/ui.jsx`)
 
 `Bouton` (5 variantes), `BoutonIcone`, `Badge`/`BadgeStatut`/`BadgeVisibilite`, `Carte`,
 `Avatar`, `Champ`/`Entree`/`ZoneTexte`/`Liste`/`CaseACocher`, `Onglets`, `Puce`,
@@ -79,12 +108,15 @@ En attente (ambre), Validé (émeraude), Rejeté (rouge), Archivé (gris). Typo 
 Variable. Tous les états sont couverts : chargement (squelettes/Spinner), vide
 (EtatVide avec action), erreur (EtatErreur avec réessai), succès (toast).
 
-## 6. Points de vigilance connus
+Modales : feuille inférieure sur mobile (poignée, apparition animée) et dialogue
+centré sur desktop ; `Chargement` utilise le libellé de la langue active par défaut.
+
+## 7. Points de vigilance connus
 
 - `localStorage` du mode simulé : quota navigateur → plafond démo de 8 Mo par fichier
   téléversé (les vrais fichiers passeront par le stockage privé Django/S3).
-- Le bundle fait 632 Ko (178 Ko gzip) : un découpage par route (`React.lazy`) est
+- Le bundle fait environ 666 Ko (188 Ko gzip) : un découpage par route (`React.lazy`) est
   recommandé si l'application grossit (phase back-end).
-- La suppression de compte côté profil demande le mot de passe pour confirmation ;
+- La suppression de compte côté **Paramètres** demande le mot de passe pour confirmation ;
   la vérification stricte sera faite par Django (le serveur simulé l'accepte sans
   re-vérification, précisé dans le contrat).

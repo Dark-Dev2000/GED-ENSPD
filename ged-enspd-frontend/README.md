@@ -46,7 +46,7 @@ persistance locale (localStorage).
 | `npm run dev` | Serveur de développement (port 3000, rechargement à chaud). |
 | `npm run build` | Build de production dans `dist/`. |
 | `npm run preview` | Sert le build de production (port 3000). |
-| `npm test` | 43 tests Vitest (utilitaires, serveur simulé, gardes de routes, composants). |
+| `npm test` | 45 tests Vitest (utilitaires, serveur simulé, gardes de routes, composants, thème et langue). |
 | `npm run test:watch` | Tests en mode surveillance. |
 
 ## 2. Comptes de démonstration
@@ -70,9 +70,10 @@ frontend/
 │   ├── api/              couche de services (client Axios + endpoints par domaine)
 │   │   └── mock/         serveur simulé : routes, droits, seed, jetons, adaptateur
 │   ├── components/       common/ (UI kit) · layout/ (AppShell) · documents/
-│   ├── context/          AuthContext (session) · ToastContext (notifications)
+│   ├── context/          AuthContext (session) · ToastContext · ThemeContext (clair/sombre/système) · LangueContext (FR/EN)
 │   ├── hooks/            useApi (chargement) · useDebounce
-│   ├── pages/            public/ · etudiant/ · moderateur/ · admin/  (22 routes)
+│   ├── i18n/             dictionnaires français et anglais de l'interface
+│   ├── pages/            public/ · etudiant/ · moderateur/ · admin/  (23 routes)
 │   ├── routes/           RouteProtegee / RouteRoles (par rôle)
 │   ├── styles/           index.css (Tailwind + focus visible + défilement discret)
 │   ├── utils/            formats (dates, accents, tailles) · roles (droits, libellés)
@@ -98,3 +99,29 @@ frontend/
   (consultation hors connexion) est prévu avec la phase back-end.
 - **Sécurité** : aucune clé secrète dans le code ; les variables d'environnement `VITE_*`
   sont publiques par nature (side client) et ne contiennent que des URL.
+
+## 6. Paramètres, thème sombre et langue
+
+La page **Paramètres** (`/parametres`) regroupe les réglages prévus par l'arborescence
+de navigation : thème, langue, changement de mot de passe, déconnexion et suppression
+du compte (avec confirmation par mot de passe). La page **Profil** (`/profil`) reste
+consacrée aux informations du compte.
+
+- **Thème** (ThemeContext) : clair, sombre ou synchronisé avec le système ; la classe
+  `dark` est posée sur `<html>` avant le premier rendu (aucun flash au démarrage) et
+  le choix est conservé (`ged_theme`). Le rendu sombre remappe les teintes utilisées
+  dans `styles/index.css` (bloc `.dark`), sans dégradé ni effet lumineux.
+- **Langue** (LangueContext) : français (défaut) ou anglais ; conservée (`ged_langue`),
+  appliquée sur `<html lang>`. L'anglais couvre les pages principales (accueil publique,
+  connexion, inscription, mot de passe oublié, navigation, profil, paramètres) ; les
+  pages métier restent provisoirement en français — la note est affichée sur la page
+  Paramètres.
+- **Mobile** : barre de navigation inférieure flottante (zones tactiles généreuses,
+  pastille d'état actif, respect de `env(safe-area-inset-bottom)`), tiroir latéral
+  animé, recherche accessible depuis la barre supérieure, champs à 16 px minimum sur
+  petits écrans (évite le zoom automatique iOS), modales en feuille inférieure avec
+  poignée.
+- **Accueil publique** : scène animée du parcours d'un document (dépôt → attente →
+  validation et diffusion), apparitions progressives au chargement et au défilement
+  (désactivées si `prefers-reduced-motion`), compteurs statistiques animés avec format
+  localisé (virgule française / point anglais).

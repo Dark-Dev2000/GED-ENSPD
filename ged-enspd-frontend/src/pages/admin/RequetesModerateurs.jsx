@@ -18,8 +18,8 @@ function CarteRequete({ requete, surAccepter, surRefuser }) {
   const enAttente = requete.statut === 'EN_ATTENTE'
   return (
     <Carte className="p-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-1 gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex min-w-0 gap-3">
           <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${requete.type === 'SUPPRESSION_DOCUMENT' ? 'bg-brand-50 text-brand-700' : 'bg-violet-50 text-violet-700'}`}>
             {requete.type === 'SUPPRESSION_DOCUMENT' ? <FileX2 className="h-5 w-5" aria-hidden="true" /> : <UserX className="h-5 w-5" aria-hidden="true" />}
           </span>
@@ -50,7 +50,7 @@ function CarteRequete({ requete, surAccepter, surRefuser }) {
           </div>
         </div>
         {enAttente && (
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex items-center gap-2 sm:shrink-0">
             <Bouton taille="sm" onClick={surAccepter}>
               <Check className="h-4 w-4" />
               Accepter

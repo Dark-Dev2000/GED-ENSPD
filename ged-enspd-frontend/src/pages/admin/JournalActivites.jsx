@@ -87,7 +87,7 @@ export default function JournalActivites() {
         }
       />
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Liste value={utilisateur} onChange={(e) => setUtilisateur(e.target.value)} aria-label="Filtre par utilisateur">
           <option value="">Tous les utilisateurs</option>
           {(comptes?.results || []).map((c) => (
@@ -115,8 +115,8 @@ export default function JournalActivites() {
         <Tableau entetes={['Date', 'Utilisateur', 'Action', 'Cible', 'Détails']}>
           {entrees.map((e) => (
             <tr key={e.id} className="hover:bg-slate-50">
-              <td className="whitespace-nowrap px-4 py-3 text-[13px] text-slate-500">{formatDateHeure(e.date)}</td>
-              <td className="px-4 py-3 text-[13px]">
+              <td data-label="Date" className="whitespace-nowrap px-4 py-3 text-[13px] text-slate-500">{formatDateHeure(e.date)}</td>
+              <td data-label="Utilisateur" className="px-4 py-3 text-[13px]">
                 {e.utilisateur ? (
                   <span>
                     <span className="font-medium text-slate-800">{e.utilisateur.nomComplet}</span>
@@ -126,13 +126,13 @@ export default function JournalActivites() {
                   <span className="text-slate-400">Système</span>
                 )}
               </td>
-              <td className="px-4 py-3">
+              <td data-label="Action" className="px-4 py-3">
                 <Badge variante="neutre">{LIBELLES_ACTIONS[e.action] || e.action}</Badge>
               </td>
-              <td className="px-4 py-3 text-[13px] text-slate-600">
+              <td data-label="Cible" className="px-4 py-3 text-[13px] text-slate-600">
                 {e.cibleType ? `${e.cibleType}${e.cibleId ? ` n° ${e.cibleId}` : ''}` : '—'}
               </td>
-              <td className="max-w-sm px-4 py-3 text-[13px] leading-relaxed text-slate-600">{e.details}</td>
+              <td data-label="Détails" className="max-w-sm px-4 py-3 text-[13px] leading-relaxed text-slate-600">{e.details}</td>
             </tr>
           ))}
         </Tableau>

@@ -122,9 +122,9 @@ suppression (document/compte) décidées par l'admin avec motif ; journal des ac
 
 ## 6. Périmètre fonctionnel du front livré
 
-**Inclus (22 routes)** :
+**Inclus (23 routes)** :
 
-- **Publics** : Accueil (vitrine), Connexion, Inscription étudiant, Mot de passe oublié.
+- **Publics** : Accueil (vitrine animée), Connexion, Inscription étudiant, Mot de passe oublié.
 - **Communs connectés** : Explorateur (drill + « Pour vous » + chargement progressif),
   Recherche (surlignage, filtres, tri), Détail d'un document (visionneuse PDF/image/texte,
   versions avec restauration et téléchargement par version, commentaires, signalement),
@@ -172,15 +172,16 @@ ged-enspd/
 │       ├── components/    common/ (ui.jsx, Modal.jsx) · layout/ (AppShell, NavConfig)
 │       │                  documents/ (DocumentCard, Visionneuse, ListeVersions,
 │       │                  Commentaires, FormulaireDepot)
-│       ├── context/       AuthContext.jsx · ToastContext.jsx
+│       ├── context/      AuthContext.jsx · ToastContext.jsx · ThemeContext.jsx · LangueContext.jsx
 │       ├── hooks/         useApi.js · useDebounce.js
-│       ├── pages/         public/ (4) · etudiant/ (8) · moderateur/ (3) · admin/ (7)
+│       ├── i18n/          dictionnaires.js (FR/EN)
+│       ├── pages/         public/ (4) · etudiant/ (9) · moderateur/ (3) · admin/ (7)
 │       ├── routes/        RouteProtegee.jsx (+RouteRoles)
 │       ├── styles/        index.css
 │       ├── test/          setup.js · helpers.js
 │       ├── utils/         formats.js · roles.js
 │       ├── App.jsx · main.jsx
-│       └── (*.test.js/jsx : 43 tests Vitest)
+│       └── (*.test.js/jsx : 45 tests Vitest)
 ├── documentation/         ce rapport, architecture, contrat API
 └── (phase suivante) backend/ · database/ · déploiement
 ```
@@ -226,19 +227,20 @@ annonces/notifications (6), administration (15), journal (1).
 ## 10. Plan de développement (rappel des phases)
 
 1. **Phase A — Front-end (livrée)** : design system, serveur simulé conforme au contrat,
-   22 pages, 43 tests, build de production, tests navigateur par rôle + responsive.
+   23 pages, 45 tests, build de production, tests navigateur par rôle + responsive,
+   page Paramètres (thème clair/sombre/système, langue FR/EN), accueil animée.
    → **Point d'arrêt : validation par l'auteur avant toute suite.**
 2. **Phase B — Back-end Django** : projet `config/`, apps métier, modèle de données §8,
    migrations, permissions, mêmes endpoints que le contrat, tests pytest-django,
    PostgreSQL, stockage privé, e-mails (réinitialisation), tâches planifiées (relances).
-3. **Phase C — Intégration** : `VITE_USE_MOCK=false`, jeu d'essai, reprise des 43
+3. **Phase C — Intégration** : `VITE_USE_MOCK=false`, jeu d'essai, reprise des 45
    scénarios contre l'API réelle, corrections de contrat éventuelles.
 4. **Phase D — Déploiement** : front Vercel (SPA + routage), back PythonAnywhere/Render
    ou VPS (gunicorn), PostgreSQL managé, S3/MinIO, CORS/HTTPS, GitHub (CI légère).
 
 ## 11. Plan de tests
 
-- **Unitaires/intégration front (43 tests Vitest, tous au vert)** :
+- **Unitaires/intégration front (45 tests Vitest, tous au vert)** :
   - utilitaires (accents, tailles, surlignage, dates) — 10 tests ;
   - serveur simulé — 24 tests : connexion (matricule ou e-mail), refus 401/403 (mauvais
     mot de passe, compte suspendu), inscription (unicités, cohérence filière/promotion),

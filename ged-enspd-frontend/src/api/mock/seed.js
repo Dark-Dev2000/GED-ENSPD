@@ -157,9 +157,12 @@ export function creerSeed() {
     idsExt[code] = id
     db.extensions.push({ id, code, mime })
   })
+  // jpg/png autorisés pour les types susceptibles d'être scannés depuis la
+  // page Scanner (documents papier : polycopiés, TD, annales, TP, formulaires)
   const regles = {
-    COURS: ['pdf', 'pptx', 'docx'], FICHE_TD: ['pdf', 'docx'], ANNALE: ['pdf'], TP: ['pdf', 'docx'],
-    RAPPORT: ['pdf', 'docx'], EDT: ['pdf', 'xlsx'], RELEVE: ['pdf'], FORMULAIRE: ['pdf', 'docx'],
+    COURS: ['pdf', 'pptx', 'docx', 'jpg', 'png'], FICHE_TD: ['pdf', 'docx', 'jpg', 'png'],
+    ANNALE: ['pdf', 'jpg', 'png'], TP: ['pdf', 'docx', 'jpg', 'png'],
+    RAPPORT: ['pdf', 'docx'], EDT: ['pdf', 'xlsx'], RELEVE: ['pdf'], FORMULAIRE: ['pdf', 'docx', 'jpg', 'png'],
   }
   Object.entries(regles).forEach(([codeType, codes]) => {
     codes.forEach((codeExt) => db.regles.push({ idType: idsTypes[codeType], idExtension: idsExt[codeExt] }))

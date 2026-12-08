@@ -6,7 +6,7 @@ import { BadgeStatut, BadgeVisibilite, Carte } from '../common/ui'
 import { formatDate, formatTaille } from '../../utils/formats'
 
 function IcôneType({ typeCode }) {
-  const icone = {
+  const Icone = {
     COURS: FileText,
     FICHE_TD: FileText,
     ANNALE: FileText,
@@ -18,7 +18,7 @@ function IcôneType({ typeCode }) {
   }[typeCode] || FileText
   return (
     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
-      <icone className="h-5 w-5" aria-hidden="true" />
+      <Icone className="h-5 w-5" aria-hidden="true" />
     </span>
   )
 }

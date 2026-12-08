@@ -119,7 +119,7 @@ export default function DocumentDetail() {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         {/* Colonne principale */}
         <div className="min-w-0 space-y-6">
           <Visionneuse document={document} version={versionActive} droitTelechargement={droits.telecharger} />

@@ -47,7 +47,7 @@ function ModaleCreation({ ouvert, surFermer, surSucces }) {
 
   return (
     <Modale ouvert={ouvert} surFermer={surFermer} titre="Créer un compte">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Champ label="Prénom" obligatoire><Entree value={donnees.prenom} onChange={(e) => maj('prenom', e.target.value)} /></Champ>
         <Champ label="Nom" obligatoire><Entree value={donnees.nom} onChange={(e) => maj('nom', e.target.value)} /></Champ>
         <Champ label="Matricule" obligatoire><Entree value={donnees.matricule} onChange={(e) => maj('matricule', e.target.value)} placeholder="ENS-0046" /></Champ>
@@ -144,18 +144,22 @@ export default function GestionComptes() {
             aria-label="Rechercher un compte"
           />
         </div>
-        <Liste value={filtreRole} onChange={(e) => setFiltreRole(e.target.value)} className="w-auto" aria-label="Filtre par rôle">
-          <option value="">Tous les rôles</option>
-          {Object.entries(LIBELLES_ROLES).map(([code, libelle]) => (
-            <option key={code} value={code}>{libelle}</option>
-          ))}
-        </Liste>
-        <Liste value={filtreStatut} onChange={(e) => setFiltreStatut(e.target.value)} className="w-auto" aria-label="Filtre par statut">
-          <option value="">Tous les statuts</option>
-          {Object.entries(LIBELLES_STATUT_COMPTE).filter(([code]) => code !== 'SUPPRIME').map(([code, libelle]) => (
-            <option key={code} value={code}>{libelle}</option>
-          ))}
-        </Liste>
+        <div className="w-full sm:w-48">
+          <Liste value={filtreRole} onChange={(e) => setFiltreRole(e.target.value)} aria-label="Filtre par rôle">
+            <option value="">Tous les rôles</option>
+            {Object.entries(LIBELLES_ROLES).map(([code, libelle]) => (
+              <option key={code} value={code}>{libelle}</option>
+            ))}
+          </Liste>
+        </div>
+        <div className="w-full sm:w-48">
+          <Liste value={filtreStatut} onChange={(e) => setFiltreStatut(e.target.value)} aria-label="Filtre par statut">
+            <option value="">Tous les statuts</option>
+            {Object.entries(LIBELLES_STATUT_COMPTE).filter(([code]) => code !== 'SUPPRIME').map(([code, libelle]) => (
+              <option key={code} value={code}>{libelle}</option>
+            ))}
+          </Liste>
+        </div>
       </div>
 
       {chargement ? (
@@ -180,21 +184,23 @@ export default function GestionComptes() {
                     </div>
                   </div>
                 </td>
-                <td className="px-4 py-3 font-mono text-[13px] text-slate-600">{c.matricule}</td>
-                <td className="px-4 py-3">
-                  <Liste
-                    value={c.role}
-                    onChange={(e) => majCompte(c, { role: e.target.value }, `Rôle de ${nomComplet(c)} changé en ${LIBELLES_ROLES[e.target.value]}.`)}
-                    disabled={soiMeme}
-                    className="w-36 py-1.5 text-[13px]"
-                    aria-label={`Rôle de ${nomComplet(c)}`}
-                  >
-                    {Object.entries(LIBELLES_ROLES).map(([code, libelle]) => (
-                      <option key={code} value={code}>{libelle}</option>
-                    ))}
-                  </Liste>
+                <td data-label="Matricule" className="px-4 py-3 font-mono text-[13px] text-slate-600">{c.matricule}</td>
+                <td data-label="Rôle" className="px-4 py-3">
+                  <div className="w-full sm:w-40">
+                    <Liste
+                      value={c.role}
+                      onChange={(e) => majCompte(c, { role: e.target.value }, `Rôle de ${nomComplet(c)} changé en ${LIBELLES_ROLES[e.target.value]}.`)}
+                      disabled={soiMeme}
+                      className="py-1.5 text-[13px]"
+                      aria-label={`Rôle de ${nomComplet(c)}`}
+                    >
+                      {Object.entries(LIBELLES_ROLES).map(([code, libelle]) => (
+                        <option key={code} value={code}>{libelle}</option>
+                      ))}
+                    </Liste>
+                  </div>
                 </td>
-                <td className="px-4 py-3">
+                <td data-label="Statut" className="px-4 py-3">
                   <div className="flex flex-col gap-1.5">
                     <Badge variante={badge.variante}>{LIBELLES_STATUT_COMPTE[c.statutCompte]}</Badge>
                     {c.role === 'ENSEIGNANT' && c.statutCompte === 'EN_ATTENTE_VALIDATION' && (
@@ -205,7 +211,7 @@ export default function GestionComptes() {
                     )}
                   </div>
                 </td>
-                <td className="px-4 py-3">
+                <td data-label="Actions" className="px-4 py-3">
                   <div className="flex flex-wrap gap-1.5">
                     {c.statutCompte === 'ACTIF' && (
                       <Bouton

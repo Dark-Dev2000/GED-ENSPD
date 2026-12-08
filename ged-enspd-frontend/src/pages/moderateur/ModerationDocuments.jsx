@@ -130,8 +130,8 @@ export default function ModerationDocuments() {
         <div className="space-y-3">
           {documents.map((d) => (
             <Carte key={d.id} className="p-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="flex min-w-0 flex-1 gap-3">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="flex min-w-0 gap-3">
                   <Avatar initiales={(d.auteur?.nomComplet || '?').split(' ').map((m) => m.charAt(0)).join('').slice(0, 2).toUpperCase()} className="h-10 w-10" />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -151,7 +151,7 @@ export default function ModerationDocuments() {
                     )}
                   </div>
                 </div>
-                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2 sm:justify-end">
                   <Link to={`/documents/${d.id}`}>
                     <Bouton variante="fantome" taille="sm">
                       <Eye className="h-4 w-4" />

@@ -64,11 +64,11 @@ function SectionPourVous({ filiereCode, active }) {
         </Link>
       </div>
       {!charge ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[1, 2, 3, 4].map((i) => <Squelette key={i} className="h-40" />)}
         </div>
       ) : documents?.length ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {documents.map((d) => <DocumentCard key={d.id} document={d} />)}
         </div>
       ) : (
@@ -276,7 +276,7 @@ export default function Explorateur() {
           <h2 className="mb-3 text-sm font-semibold text-slate-900">
             {sousNiveau === 'departements' ? 'Départements' : sousNiveau === 'filieres' ? 'Filières' : 'Promotions'}
           </h2>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {entitesNiveau.map((e) => (
               <CarteNiveau
                 key={e.id}
@@ -319,7 +319,7 @@ export default function Explorateur() {
         </h2>
 
         {chargementListe ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map((i) => <Squelette key={i} className="h-44" />)}
           </div>
         ) : erreurListe ? (
@@ -346,7 +346,7 @@ export default function Explorateur() {
           />
         ) : (
           <>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {documents.map((d) => <DocumentCard key={`${d.id}-${d.versionActuelle?.id || 0}`} document={d} />)}
             </div>
             <div ref={sentinelle} aria-hidden="true" />

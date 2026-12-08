@@ -107,7 +107,7 @@ function ModaleMetadonnees({ document, ouvert, surFermer, surSucces }) {
         <Champ label="Description" obligatoire aide="Elle alimente la recherche plein texte.">
           <ZoneTexte value={description} onChange={(e) => setDescription(e.target.value)} />
         </Champ>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Champ label="Année académique">
             <Liste value={annee} onChange={(e) => setAnnee(e.target.value)}>
               {ANNEES_ACADEMIQUES.map((a) => <option key={a} value={a}>{a}</option>)}
@@ -189,7 +189,7 @@ export default function MesDocuments() {
         <div className="space-y-3">
           {documents.map((d) => (
             <Carte key={d.id} className="p-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <Link to={`/documents/${d.id}`} className="text-sm font-semibold text-slate-900 hover:text-brand-700 hover:underline underline-offset-4">
@@ -211,7 +211,7 @@ export default function MesDocuments() {
                     </p>
                   )}
                 </div>
-                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2 sm:justify-end">
                   <Link to={`/documents/${d.id}`}>
                     <Bouton variante="fantome" taille="sm">
                       <Eye className="h-4 w-4" />

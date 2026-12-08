@@ -131,7 +131,7 @@ export default function GestionModerateurs() {
       ) : moderateurs.length === 0 ? (
         <EtatVide icone={Shield} titre="Aucun modérateur désigné" description="Désignez un premier modérateur pour couvrir un département." />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {moderateurs.map((m) => (
             <Carte key={m.id} className="p-5">
               <div className="flex items-start justify-between gap-3">

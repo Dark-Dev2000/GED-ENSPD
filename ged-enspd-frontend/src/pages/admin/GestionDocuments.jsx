@@ -87,15 +87,19 @@ export default function GestionDocuments() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
           <Entree value={q} onChange={(e) => setQ(e.target.value)} placeholder="Titre, description, module…" className="pl-9" aria-label="Rechercher un document" />
         </div>
-        <Liste value={typeFiltre} onChange={(e) => setTypeFiltre(e.target.value)} className="w-auto" aria-label="Filtre par type">
-          <option value="">Tous les types</option>
-          {(types?.results || []).map((t) => <option key={t.id} value={t.id}>{t.libelle}</option>)}
-        </Liste>
-        {onglet === 'actifs' && (
-          <Liste value={statutFiltre} onChange={(e) => setStatutFiltre(e.target.value)} className="w-auto" aria-label="Filtre par statut">
-            <option value="">Tous les statuts</option>
-            {['EN_ATTENTE', 'VALIDE', 'REJETE'].map((s) => <option key={s} value={s}>{LIBELLES_STATUT[s]}</option>)}
+        <div className="w-full sm:w-48">
+          <Liste value={typeFiltre} onChange={(e) => setTypeFiltre(e.target.value)} aria-label="Filtre par type">
+            <option value="">Tous les types</option>
+            {(types?.results || []).map((t) => <option key={t.id} value={t.id}>{t.libelle}</option>)}
           </Liste>
+        </div>
+        {onglet === 'actifs' && (
+          <div className="w-full sm:w-48">
+            <Liste value={statutFiltre} onChange={(e) => setStatutFiltre(e.target.value)} aria-label="Filtre par statut">
+              <option value="">Tous les statuts</option>
+              {['EN_ATTENTE', 'VALIDE', 'REJETE'].map((s) => <option key={s} value={s}>{LIBELLES_STATUT[s]}</option>)}
+            </Liste>
+          </div>
         )}
       </div>
 
@@ -109,7 +113,7 @@ export default function GestionDocuments() {
         <div className="space-y-3">
           {documents.map((d) => (
             <Carte key={d.id} className="p-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <Link to={`/documents/${d.id}`} className="text-sm font-semibold text-slate-900 hover:text-brand-700 hover:underline underline-offset-4">
@@ -123,7 +127,7 @@ export default function GestionDocuments() {
                     {d.type?.libelle} — {d.promotion?.code || d.filiere?.nom || '—'} — {d.auteur?.nomComplet} — déposé {dateRelative(d.dateDepot)}
                   </p>
                 </div>
-                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2 sm:justify-end">
                   {!d.supprime && d.statut === 'VALIDE' && (
                     <Bouton variante="secondaire" taille="sm" onClick={() => setConfirmation({ action: 'archiver', document: d })}>
                       <Archive className="h-3.5 w-3.5" />

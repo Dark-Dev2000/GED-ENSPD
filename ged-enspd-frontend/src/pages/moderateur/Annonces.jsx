@@ -104,7 +104,7 @@ export default function Annonces() {
             Nouvelle annonce
           </h2>
           <form onSubmit={publier} className="mt-4 space-y-4" noValidate>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Champ label="Titre" obligatoire>
                 <Entree value={titre} onChange={(e) => setTitre(e.target.value)} placeholder="Ex. : Changement de salle du cours de jeudi" maxLength={150} />
               </Champ>

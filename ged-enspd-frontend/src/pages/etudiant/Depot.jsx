@@ -1,10 +1,11 @@
 /** Dépôt et indexation : import de fichier, création directe d’un document
- * texte, ou scan par la caméra du téléphone (mobile). Tout dépôt étudiant est
- * soumis à la validation d’un modérateur ; l’enseignant publie directement. */
+ * texte, ou scan réalisé dans la page Scanner (caméra intégrée, sans ouvrir
+ * l’appareil photo natif). Tout dépôt étudiant est soumis à la validation
+ * d’un modérateur ; l’enseignant publie directement. */
 
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Upload, FileText, Camera, CheckCircle2, Clock, ArrowRight, RefreshCw } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Upload, FileText, Camera, CheckCircle2, Clock, ArrowRight, RefreshCw, ScanLine } from 'lucide-react'
 import { Carte, Bouton, EnTetePage } from '../../components/common/ui'
 import { FormulaireDepot } from '../../components/documents/FormulaireDepot'
 import { useAuth } from '../../context/AuthContext'
@@ -13,10 +14,24 @@ import { LIBELLES_ROLES } from '../../utils/roles'
 
 export default function Depot() {
   const { utilisateur } = useAuth()
+  const location = useLocation()
+  const navigate = useNavigate()
+
+  // Scan arrivant de la page Scanner : le fichier transite par l’état de
+  // navigation (jamais par une URL publique) puis l’état est purgé de
+  // l’historique pour éviter un ré-attachement au rechargement.
+  const [etatScanInitial] = useState(() => {
+    const s = location.state
+    return s?.origine === 'SCAN' && s?.fichier instanceof File ? { fichier: s.fichier } : null
+  })
   const [mode, setMode] = useState('fichier')
-  const [origine, setOrigine] = useState('IMPORT')
-  const [fichierScan, setFichierScan] = useState(null)
+  const [origine, setOrigine] = useState(etatScanInitial ? 'SCAN' : 'IMPORT')
+  const [fichierScan, setFichierScan] = useState(etatScanInitial?.fichier || null)
   const [depotReussi, setDepotReussi] = useState(null)
+
+  useEffect(() => {
+    if (etatScanInitial) navigate(location.pathname, { replace: true })
+  }, [etatScanInitial, location.pathname, navigate])
 
   const enseignant = utilisateur.role === 'ENSEIGNANT'
 
@@ -75,7 +90,7 @@ export default function Depot() {
         description={
           enseignant
             ? 'En tant qu’enseignant, votre document est publié directement avec un ciblage de diffusion (visibilité).'
-            : 'Joignez un fichier, scannez depuis le téléphone ou rédigez directement — puis indexez pour rendre le document trouvable.'
+            : 'Joignez un fichier, scannez-le depuis la page Scanner (caméra intégrée) ou rédigez directement — puis indexez pour rendre le document trouvable.'
         }
       />
 
@@ -96,33 +111,18 @@ export default function Depot() {
           <FileText className="h-4 w-4" />
           Créer un document
         </Bouton>
-        {/* Scan caméra : disponible sur mobile (capture native du navigateur) */}
-        <label
-          className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 sm:hidden"
-          title="Prendre une photo du document (caméra)"
+        <Link
+          to="/scanner"
+          className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+          title="Ouvrir la page Scanner : la caméra s’ouvre dans la page, sans quitter l’application"
         >
-          <Camera className="h-4 w-4" />
-          Scanner
-          <input
-            type="file"
-            accept="image/*"
-            capture="environment"
-            className="sr-only"
-            onChange={(e) => {
-              const fichier = e.target.files?.[0]
-              if (fichier) {
-                setMode('fichier')
-                setOrigine('SCAN')
-                setFichierScan(fichier)
-              }
-            }}
-            aria-label="Scanner un document avec la caméra"
-          />
-        </label>
+          <Camera className="h-4 w-4" aria-hidden="true" />
+          Scanner un document
+        </Link>
         {origine === 'SCAN' && fichierScan && (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1.5 text-[13px] font-medium text-brand-800">
-            <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-            Capture prête : {fichierScan.name}
+          <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-3 py-1.5 text-[13px] font-medium text-brand-800">
+            <ScanLine className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">Capture prête : {fichierScan.name}</span>
           </span>
         )}
       </div>

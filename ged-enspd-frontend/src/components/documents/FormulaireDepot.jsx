@@ -233,7 +233,7 @@ export function FormulaireDepot({ mode = 'fichier', fichierInitial = null, origi
       )}
 
       {/* Métadonnées d’indexation */}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Champ label="Type de document" obligatoire erreur={errors.typeId?.message} pour="typeId">
           <Liste id="typeId" {...register('typeId')} erreur={Boolean(errors.typeId)}>
             <option value="">Choisir un type…</option>

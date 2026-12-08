@@ -54,7 +54,7 @@ function FormulaireEntite({ entite, donneesInitiales = {}, titre, surFermer, sur
 
   return (
     <Modale ouvert surFermer={surFermer} titre={titre}>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {entite === 'departements' && (
           <>
             <Champ label="Code" obligatoire><Entree value={donnees.code || ''} onChange={(e) => maj('code', e.target.value)} placeholder="GIT" /></Champ>
@@ -246,11 +246,11 @@ export default function StructureAcademique() {
                 {entites.departements.map((d) => (
                   <tr key={d.id} className="hover:bg-slate-50">
                     <td className="px-4 py-3 font-mono text-[13px] font-semibold text-slate-700">{d.code}</td>
-                    <td className="px-4 py-3 text-sm text-slate-700">{d.nom}</td>
-                    <td className="px-4 py-3 text-[13px] text-slate-600">{d.chef ? d.chef.nomComplet : '—'}</td>
-                    <td className="px-4 py-3 text-[13px] text-slate-600">{d.nbFilieres}</td>
-                    <td className="px-4 py-3 text-[13px] text-slate-600">{d.nbDocuments}</td>
-                    <td className="px-4 py-3">
+                    <td data-label="Nom" className="px-4 py-3 text-sm text-slate-700">{d.nom}</td>
+                    <td data-label="Chef" className="px-4 py-3 text-[13px] text-slate-600">{d.chef ? d.chef.nomComplet : '—'}</td>
+                    <td data-label="Filières" className="px-4 py-3 text-[13px] text-slate-600">{d.nbFilieres}</td>
+                    <td data-label="Documents" className="px-4 py-3 text-[13px] text-slate-600">{d.nbDocuments}</td>
+                    <td data-label="Actions" className="px-4 py-3">
                       <div className="flex gap-1.5">
                         <Bouton variante="secondaire" taille="sm" onClick={() => setFormulaire({ entite: 'departements', donnees: d, titre: `Modifier — ${d.code}` })}>
                           <Pencil className="h-3.5 w-3.5" />
@@ -271,11 +271,11 @@ export default function StructureAcademique() {
                 {entites.filieres.map((f) => (
                   <tr key={f.id} className="hover:bg-slate-50">
                     <td className="px-4 py-3 font-mono text-[13px] font-semibold text-slate-700">{f.code}</td>
-                    <td className="px-4 py-3 text-sm text-slate-700">{f.nom}</td>
-                    <td className="px-4 py-3 text-[13px] text-slate-600">{f.departementId ? codesDepartements.get(f.departementId) || f.departementId : <Badge variante="neutre">Tronc commun</Badge>}</td>
-                    <td className="px-4 py-3 text-[13px] text-slate-600">{f.nbPromotions}</td>
-                    <td className="px-4 py-3 text-[13px] text-slate-600">{f.nbDocuments}</td>
-                    <td className="px-4 py-3">
+                    <td data-label="Nom" className="px-4 py-3 text-sm text-slate-700">{f.nom}</td>
+                    <td data-label="Département" className="px-4 py-3 text-[13px] text-slate-600">{f.departementId ? codesDepartements.get(f.departementId) || f.departementId : <Badge variante="neutre">Tronc commun</Badge>}</td>
+                    <td data-label="Promotions" className="px-4 py-3 text-[13px] text-slate-600">{f.nbPromotions}</td>
+                    <td data-label="Documents" className="px-4 py-3 text-[13px] text-slate-600">{f.nbDocuments}</td>
+                    <td data-label="Actions" className="px-4 py-3">
                       <div className="flex gap-1.5">
                         <Bouton variante="secondaire" taille="sm" onClick={() => setFormulaire({ entite: 'filieres', donnees: f, titre: `Modifier — ${f.code}` })}>
                           <Pencil className="h-3.5 w-3.5" />
@@ -296,10 +296,10 @@ export default function StructureAcademique() {
                 {entites.promotions.slice(0, 60).map((p) => (
                   <tr key={p.id} className="hover:bg-slate-50">
                     <td className="px-4 py-3 font-mono text-[13px] font-semibold text-slate-700">{p.code}</td>
-                    <td className="px-4 py-3 text-[13px] text-slate-600">{codesFilieres.get(p.filiereId) || p.filiereId}</td>
-                    <td className="px-4 py-3 text-[13px] text-slate-600">{p.anneeAcademique}</td>
-                    <td className="px-4 py-3 text-[13px] text-slate-600">{p.nbDocuments}</td>
-                    <td className="px-4 py-3">
+                    <td data-label="Filière" className="px-4 py-3 text-[13px] text-slate-600">{codesFilieres.get(p.filiereId) || p.filiereId}</td>
+                    <td data-label="Année" className="px-4 py-3 text-[13px] text-slate-600">{p.anneeAcademique}</td>
+                    <td data-label="Documents" className="px-4 py-3 text-[13px] text-slate-600">{p.nbDocuments}</td>
+                    <td data-label="Actions" className="px-4 py-3">
                       <Bouton variante="dangerFantome" taille="sm" onClick={() => setSuppression({ entite: 'promotions', element: p })}>
                         <Trash2 className="h-3.5 w-3.5" />
                       </Bouton>
@@ -315,10 +315,10 @@ export default function StructureAcademique() {
                 {entites.modules.map((m) => (
                   <tr key={m.id} className="hover:bg-slate-50">
                     <td className="px-4 py-3 font-mono text-[13px] font-semibold text-slate-700">{m.code}</td>
-                    <td className="px-4 py-3 text-sm text-slate-700">{m.intitule}</td>
-                    <td className="px-4 py-3 text-[13px] text-slate-600">{codesFilieres.get(m.filiereId) || m.filiereId}</td>
-                    <td className="px-4 py-3 text-[13px] text-slate-600">{m.nbDocuments}</td>
-                    <td className="px-4 py-3">
+                    <td data-label="Intitulé" className="px-4 py-3 text-sm text-slate-700">{m.intitule}</td>
+                    <td data-label="Filière" className="px-4 py-3 text-[13px] text-slate-600">{codesFilieres.get(m.filiereId) || m.filiereId}</td>
+                    <td data-label="Documents" className="px-4 py-3 text-[13px] text-slate-600">{m.nbDocuments}</td>
+                    <td data-label="Actions" className="px-4 py-3">
                       <div className="flex gap-1.5">
                         <Bouton variante="dangerFantome" taille="sm" onClick={() => setSuppression({ entite: 'modules', element: m })}>
                           <Trash2 className="h-3.5 w-3.5" />
@@ -336,19 +336,19 @@ export default function StructureAcademique() {
                 {entites.types.map((t) => (
                   <tr key={t.id} className="hover:bg-slate-50">
                     <td className="px-4 py-3 font-mono text-[13px] font-semibold text-slate-700">{t.code}</td>
-                    <td className="px-4 py-3 text-sm text-slate-700">{t.libelle}</td>
-                    <td className="px-4 py-3">
+                    <td data-label="Libellé" className="px-4 py-3 text-sm text-slate-700">{t.libelle}</td>
+                    <td data-label="Visibilité" className="px-4 py-3">
                       <Badge variante={t.visibiliteDefaut === 'RESTREINT' ? 'danger' : 'marque'}>{LIBELLES_VISIBILITE[t.visibiliteDefaut]}</Badge>
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Extensions" className="px-4 py-3">
                       <div className="flex flex-wrap gap-1">
                         {t.extensions.map((ext) => (
                           <span key={ext} className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600">.{ext}</span>
                         ))}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-[13px] text-slate-600">{t.nbDocuments}</td>
-                    <td className="px-4 py-3">
+                    <td data-label="Documents" className="px-4 py-3 text-[13px] text-slate-600">{t.nbDocuments}</td>
+                    <td data-label="Actions" className="px-4 py-3">
                       <div className="flex gap-1.5">
                         <Bouton variante="secondaire" taille="sm" onClick={() => setFormulaire({ entite: 'types-documents', donnees: { ...t, extensions: [...t.extensions] }, titre: `Modifier — ${t.code}` })}>
                           <Pencil className="h-3.5 w-3.5" />
